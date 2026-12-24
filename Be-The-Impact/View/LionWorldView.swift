@@ -43,12 +43,23 @@ struct LionWorldView: View {
 
     @ViewBuilder
     var controlsLayer: some View {
+        topBar
         switch viewModel.step {
         case .dream:
             nextButton
         default:
             testPanel
                 .place(x: 388, y: 266, width: 600, height: 500)
+        }
+    }
+
+    var topBar: some View {
+        ZStack(alignment: .topLeading) {
+            LionRope(items: viewModel.items, earnedCount: viewModel.earnedCount)
+                .place(x: 428, y: 40, width: 520, height: 160)
+
+            LionLetterSign(letter: .sheen)
+                .place(x: 1116, y: 78, width: 220, height: 190)
         }
     }
 
@@ -70,6 +81,45 @@ struct LionWorldView: View {
                 .resizable()
                 .scaledToFit()
                 .place(x: 40, y: 600, width: 250, height: 359)
+            
+            dreamCloud
+        }
+    }
+    var dreamCloud: some View {
+        ZStack(alignment: .topLeading) {
+            LionCloudShape()
+                .fill(.white)
+                .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
+                .place(x: 690, y: 214, width: 460, height: 316)
+
+            Circle().fill(.white)
+                .place(x: 876, y: 516, width: 28, height: 28)
+            Circle().fill(.white)
+                .place(x: 862, y: 552, width: 16, height: 16)
+
+            Image("tree")
+                .resizable().scaledToFit()
+                .place(x: 810, y: 272, width: 110, height: 160)
+
+            Ellipse()
+                .fill(lionCoral)
+                .place(x: 790, y: 432, width: 300, height: 30)
+
+            Image("goat")
+                .resizable().scaledToFit()
+                .place(x: 790, y: 342, width: 74, height: 106)
+            Image("bunny")
+                .resizable().scaledToFit()
+                .place(x: 866, y: 378, width: 40, height: 74)
+            Image("cake")
+                .resizable().scaledToFit()
+                .place(x: 912, y: 354, width: 76, height: 96)
+            Image("cub_dance")
+                .resizable().scaledToFit()
+                .place(x: 996, y: 326, width: 84, height: 126)
+            Image("duck")
+                .resizable().scaledToFit()
+                .place(x: 812, y: 414, width: 36, height: 44)
         }
     }
 
