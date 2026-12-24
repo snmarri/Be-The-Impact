@@ -14,10 +14,12 @@ class LionViewModel {
     var itemIndex = 0
     var listenCount = 0
     var earnedCount = 0
+    var failedTries = 0
     var worldFinished = false
 
     let items = LionItem.all
-    let listensNeeded = 4
+    let listensNeeded = 3
+    let triesBeforeHint = 2
 
     var currentItem: LionItem {
         items[itemIndex]
@@ -25,6 +27,9 @@ class LionViewModel {
 
     var isLastItem: Bool {
         itemIndex == items.count - 1
+    }
+    var shouldSuggestListening: Bool {
+        failedTries >= triesBeforeHint
     }
 
     func isEarned(_ index: Int) -> Bool {
@@ -60,7 +65,17 @@ class LionViewModel {
     func recordingFinished(success: Bool) {
         if success {
             earnedCount += 1
+            failedTries = 0
             step = .got
+        } else {
+            failedTries += 1
         }
     }
-}
+
+    func backToListening() {
+        failedTries = 0
+        listenCount = listensNeeded - 1
+        step = .listen
+    }
+    }
+
