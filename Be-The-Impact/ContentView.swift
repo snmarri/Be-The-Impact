@@ -1,17 +1,130 @@
 import SwiftUI
-import Playgrounds
 
 struct ContentView: View {
+    @AppStorage("done") private var done = 0   // كم مرحلة خلصت
+    @State private var playing: Int? = nil
+    @State private var catX = 0.737
+    @State private var walking = false
+
+    let letters = ["د", "م", "ش"]
+    let images = ["Bear", "Goat", "Lion"]
+    let shadows = ["Bear", "GoatShadow", "LionShadow"]
+    let places = [0.857, 0.51, 0.174]
+    let catPlaces = [0.737, 0.66, 0.35, 0.31]
+
     var body: some View {
-        Text("Hello, world!")
-            .padding()
+        if let level = playing {
+            // شاشة مؤقتة مكان اللعبة
+            Button("خلصت مرحلة \(letters[level])") {
+                if level == done {
+                    done += 1
+                    walking = true
+                }
+                playing = nil
+            }
+            .font(.largeTitle)
+        } else {
+            map
+        }
+    }
+
+    var map: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+
+            ZStack {
+                Image("BackGround")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: w, height: h)
+                    .ignoresSafeArea()
+
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.174, y: h * 0.86))
+                    p.addCurve(to: CGPoint(x: w * 0.857, y: h * 0.86),
+                               control1: CGPoint(x: w * 0.38, y: h * 0.91),
+                               control2: CGPoint(x: w * 0.62, y: h * 0.81))
+                }
+                .stroke(Color.white.opacity(0.85), lineWidth: w * 0.008)
+
+                ForEach(0..<3, id: \.self) { i in
+                    character(i, w: w, h: h)
+                    letterButton(i, w: w, h: h)
+                }
+
+                Image(done == 0 || done == 3 ? "Cat" : "CatWalk")
+                    .resizable().scaledToFit()
+                    .frame(height: h * 0.26)
+                    .position(x: w * catX, y: h * 0.65)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 1.6)) {
+                catX = catPlaces[min(done, 3)]
+            } completion: {
+                walking = false
+            }
+        }
+    }
+
+    func character(_ i: Int, w: CGFloat, h: CGFloat) -> some View {
+        let hidden = i > done || (i == done && walking)
+
+        return Image(hidden ? shadows[i] : images[i])
+            .resizable().scaledToFit()
+            .frame(height: h * 0.165)
+            .position(x: w * places[i], y: h * 0.70)
+    }
+
+    func letterButton(_ i: Int, w: CGFloat, h: CGFloat) -> some View {
+        let locked = i > done
+        let gold = Color(red: 0.93, green: 0.73, blue: 0.34)
+        let cream = Color(red: 1.0, green: 0.98, blue: 0.93)
+        let color = locked ? Color.black.opacity(0.4)
+            : i < done ? gold
+            : cream
+
+        return Button {
+            playing = i
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(color)
+                    .shadow(color: i == done ? .yellow : .clear, radius: w * 0.015)
+
+                if i < done {
+                    Circle().stroke(cream, lineWidth: w * 0.005)
+                }
+
+                if locked {
+                    Image(systemName: "lock")
+                        .font(.system(size: w * 0.032, weight: .bold))
+                        .foregroundStyle(.white)
+                } else {
+                    Text(letters[i])
+                        .font(.system(size: w * 0.042, weight: .bold))
+                        .foregroundStyle(Color(red: 0.23, green: 0.16, blue: 0.1))
+                }
+
+                if i < done {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: w * 0.03))
+                        .foregroundStyle(gold)
+                        .offset(x: w * 0.04, y: -w * 0.04)
+                }
+            }
+            .frame(width: w * 0.1, height: w * 0.1)
+        }
+        .buttonStyle(.plain)
+        .disabled(locked || walking)
+        .position(x: w * places[i], y: h * 0.86)
     }
 }
 
 #Preview {
     ContentView()
-}
-
-#Playground {
-    _ = 1 + 2
 }
