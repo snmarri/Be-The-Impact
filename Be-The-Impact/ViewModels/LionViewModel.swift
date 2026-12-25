@@ -77,5 +77,6 @@ class LionViewModel {
         listenCount = listensNeeded - 1
         step = .listen
     }
+    
     }
 

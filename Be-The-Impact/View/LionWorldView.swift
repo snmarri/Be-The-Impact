@@ -36,6 +36,8 @@ struct LionWorldView: View {
         switch viewModel.step {
         case .dream:
             dreamScene
+        case .find:
+            findScene
         default:
             EmptyView()
         }
@@ -45,7 +47,7 @@ struct LionWorldView: View {
     var controlsLayer: some View {
         topBar
         switch viewModel.step {
-        case .dream:
+        case .dream, .find:
             nextButton
         default:
             testPanel
@@ -170,6 +172,81 @@ struct LionWorldView: View {
         .padding(40)
         .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 24))
         .buttonStyle(.borderedProminent)
+    }
+    // MARK: - Story scene (changes as items are earned)
+
+    var cubPose: String {
+        let index = viewModel.itemIndex
+        if viewModel.step == .got {
+            return ["cub_wonder", "cub_clap", "cub_dance"][index]
+        } else {
+            return index == 0 ? "cub_sad" : "cub_wave"
+        }
+    }
+
+    var storyScene: some View {
+        ZStack(alignment: .topLeading) {
+            Image(viewModel.isEarned(0) ? "tree" : "tree_dark")
+                .resizable().scaledToFit()
+                .place(x: 330, y: 140, width: 420, height: 555)
+
+            if viewModel.isEarned(1) {
+                Ellipse()
+                    .fill(lionCoral)
+                    .place(x: 470, y: 790, width: 380, height: 90)
+                Image("cake")
+                    .resizable().scaledToFit()
+                    .place(x: 585, y: 680, width: 150, height: 150)
+            }
+
+            if viewModel.isEarned(0) {
+                Image("goat")
+                    .resizable().scaledToFit()
+                    .place(x: 990, y: 600, width: 150, height: 210)
+                Image("bunny")
+                    .resizable().scaledToFit()
+                    .place(x: 380, y: 730, width: 70, height: 130)
+                Image("duck")
+                    .resizable().scaledToFit()
+                    .place(x: 1150, y: 740, width: 80, height: 90)
+            }
+
+            Image(cubPose)
+                .resizable().scaledToFit()
+                .place(x: 780, y: 540, width: 220, height: 310)
+        }
+    }
+
+    // MARK: - Find screen
+
+    var findScene: some View {
+        ZStack(alignment: .topLeading) {
+            storyScene
+
+            Image("cat_listen")
+                .resizable().scaledToFit()
+                .place(x: 40, y: 600, width: 250, height: 359)
+
+            needBubble
+        }
+    }
+
+    var needBubble: some View {
+        ZStack(alignment: .topLeading) {
+            LionCloudShape()
+                .fill(.white)
+                .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
+                .place(x: 820, y: 270, width: 300, height: 204)
+
+            Circle().fill(.white)
+                .place(x: 900, y: 486, width: 26, height: 26)
+            Circle().fill(.white)
+                .place(x: 892, y: 518, width: 16, height: 16)
+
+            Image(viewModel.currentItem.imageName)
+                .resizable().scaledToFit()
+                .place(x: 906, y: 304, width: 128, height: 128)
+        }
     }
 }
 
