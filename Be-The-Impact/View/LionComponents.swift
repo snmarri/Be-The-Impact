@@ -128,3 +128,40 @@ struct LionLantern: View {
             }
     }
 }
+struct LionConfetti: View {
+    struct Piece: Identifiable {
+        let id = UUID()
+        let color: Color
+        let endX: CGFloat
+        let endY: CGFloat
+        let spin: Double
+        let size: CGFloat
+    }
+
+    @State private var pieces: [Piece] = (0..<70).map { _ in
+        Piece(color: [lionCoral, lionTeal, .yellow, .pink, .white].randomElement()!,
+              endX: .random(in: -60...1100),
+              endY: .random(in: -650...150),
+              spin: .random(in: -720...720),
+              size: .random(in: 12...24))
+    }
+    @State private var burst = false
+
+    var body: some View {
+        ZStack {
+            ForEach(pieces) { piece in
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(piece.color)
+                    .frame(width: piece.size, height: piece.size * 0.6)
+                    .rotationEffect(.degrees(burst ? piece.spin : 0))
+                    .offset(x: burst ? piece.endX : 0, y: burst ? piece.endY : 0)
+                    .opacity(burst ? 0 : 1)
+            }
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 2.4)) {
+                burst = true
+            }
+        }
+    }
+}

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct LionWorldView: View {
     @State private var viewModel = LionViewModel()
+    @State private var catJumps = 0
     var isFocusStep: Bool { viewModel.step == .listen || viewModel.step == .record }
     var friendsArrived: Bool {
         viewModel.isEarned(0) && !(viewModel.step == .got && viewModel.itemIndex == 0)
@@ -79,6 +80,10 @@ struct LionWorldView: View {
             } else {
                 topBar
                 nextButton
+                if viewModel.step == .got {
+                    LionConfetti()
+                        .place(x: 65, y: 560, width: 200, height: 200)
+                }
             }
         }
         .animation(.easeInOut(duration: 0.5), value: isFocusStep)
@@ -277,6 +282,19 @@ struct LionWorldView: View {
 
             Image("cat_cheer")
                 .resizable().scaledToFit()
+                .keyframeAnimator(initialValue: 0.0, trigger: catJumps) { cat, height in
+                    cat.offset(y: height)
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        CubicKeyframe(-70, duration: 0.25)
+                        CubicKeyframe(0, duration: 0.25)
+                        CubicKeyframe(-45, duration: 0.2)
+                        CubicKeyframe(0, duration: 0.2)
+                        CubicKeyframe(-20, duration: 0.15)
+                        CubicKeyframe(0, duration: 0.15)
+                    }
+                }
+                .onAppear { catJumps += 1 }
                 .place(x: 30, y: 571, width: 270, height: 388)
                 .transition(.identity)
         }
