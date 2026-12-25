@@ -9,6 +9,16 @@ import SwiftUI
 
 struct LionWorldView: View {
     @State private var viewModel = LionViewModel()
+    var isFocusStep: Bool { viewModel.step == .listen || viewModel.step == .record }
+    var friendsArrived: Bool {
+        viewModel.isEarned(0) && !(viewModel.step == .got && viewModel.itemIndex == 0)
+    }
+    var showBlanket: Bool { viewModel.isEarned(0) && !isFocusStep }
+    let lanternSpots: [CGPoint] = [
+        CGPoint(x: 421, y: 252), CGPoint(x: 577, y: 295), CGPoint(x: 657, y: 329),
+        CGPoint(x: 463, y: 340), CGPoint(x: 382, y: 382), CGPoint(x: 572, y: 385)
+    ]
+    let swingTimes: [Double] = [1.6, 1.9, 1.7, 2.0, 1.8, 1.5]
 
     var body: some View {
         ZStack {
@@ -17,10 +27,12 @@ struct LionWorldView: View {
                     Image("forest_night_soft")
                         .resizable()
                         .frame(width: 1376, height: 1032)
+                        .blur(radius: isFocusStep ? 8 : 0, opaque: true)
+                        .overlay(Color.white.opacity(isFocusStep ? 0.15 : 0))
+                        .animation(.easeInOut(duration: 0.6), value: isFocusStep)
                     sceneLayer
                 }
             }
-
             LionCanvas {
                 ZStack(alignment: .topLeading) {
                     controlsLayer
@@ -31,28 +43,45 @@ struct LionWorldView: View {
 
     // MARK: - Layers
 
-    @ViewBuilder
     var sceneLayer: some View {
-        switch viewModel.step {
-        case .dream:
-            dreamScene
-        case .find:
-            findScene
-        default:
-            EmptyView()
+        ZStack(alignment: .topLeading) {
+            if viewModel.step == .dream {
+                dreamScene
+                    .transition(.identity)
+            } else {
+                storyScene
+                    .transition(.identity)
+            }
+
+            if viewModel.step == .find || isFocusStep {
+                Image("cat_listen")
+                    .resizable().scaledToFit()
+                    .place(x: 40, y: 600, width: 250, height: 359)
+                    .transition(.identity)
+            }
+
+            if viewModel.step == .find {
+                needBubble
+            }
+
+            if viewModel.step == .got {
+                gotExtras
+            }
         }
+        .animation(.easeInOut(duration: 0.6), value: viewModel.step)
     }
 
-    @ViewBuilder
     var controlsLayer: some View {
-        topBar
-        switch viewModel.step {
-        case .dream, .find:
-            nextButton
-        default:
-            testPanel
-                .place(x: 388, y: 266, width: 600, height: 500)
+        ZStack(alignment: .topLeading) {
+            if isFocusStep {
+                focusControls(isListening: viewModel.step == .listen)
+                    .transition(.opacity)
+            } else {
+                topBar
+                nextButton
+            }
         }
+        .animation(.easeInOut(duration: 0.5), value: isFocusStep)
     }
 
     var topBar: some View {
@@ -129,7 +158,9 @@ struct LionWorldView: View {
 
     var nextButton: some View {
         Button {
-            viewModel.nextTapped()
+            withAnimation(.easeInOut(duration: 0.6)) {
+                viewModel.nextTapped()
+            }
         } label: {
             Image(systemName: "arrow.right")
                 .font(.system(size: 60, weight: .bold))
@@ -139,7 +170,119 @@ struct LionWorldView: View {
         }
         .place(x: 1166, y: 812, width: 160, height: 160)
     }
+    
+    // MARK: - Listen and record screens
 
+    func focusControls(isListening: Bool) -> some View {
+        let color = isListening ? lionTeal : lionCoral
+
+        return ZStack(alignment: .topLeading) {
+            LionRope(items: viewModel.items, earnedCount: viewModel.earnedCount)
+                .blur(radius: 6)
+                .opacity(0.7)
+                .place(x: 428, y: 40, width: 520, height: 160)
+
+            LionLetterSign(letter: .sheen)
+                .scaleEffect(1.25)
+                .place(x: 578, y: 230, width: 220, height: 190)
+
+            
+
+            if isListening {
+                bigButton(symbol: "speaker.wave.2.fill", color: color) {
+                    viewModel.speakerTapped()
+                }
+                .place(x: 608, y: 525, width: 160, height: 160)
+
+                Image(systemName: "wave.3.right",
+                      variableValue: Double(viewModel.listenCount) / Double(viewModel.listensNeeded))
+                    .font(.system(size: 70, weight: .bold))
+                    .foregroundStyle(.white)
+                    .place(x: 780, y: 560, width: 90, height: 90)
+            } else {
+                bigButton(symbol: "mic.fill", color: color) {
+                    viewModel.recordingFinished(success: true)
+                    }
+                
+                .place(x: 608, y: 525, width: 160, height: 160)
+
+                Image(systemName: "waveform")
+                    .font(.system(size: 56, weight: .bold))
+                    .foregroundStyle(.yellow)
+                    .place(x: 648, y: 705, width: 80, height: 70)
+
+                if viewModel.shouldSuggestListening {
+                    hearAgainButton
+                        .place(x: 370, y: 560, width: 110, height: 110)
+                }
+
+                Button("✗ Wrong (test)") {
+                    viewModel.recordingFinished(success: false)
+                }
+                .buttonStyle(.borderedProminent)
+                .place(x: 40, y: 40, width: 220, height: 60)
+            }
+        }
+        .animation(.easeInOut(duration: 0.5), value: viewModel.step)
+    }
+
+    func bigButton(symbol: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 64, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 160, height: 160)
+                .background(Circle().fill(color))
+                .shadow(color: color.opacity(0.7), radius: 24)
+        }
+    }
+
+    
+
+    var hearAgainButton: some View {
+        Button {
+            viewModel.backToListening()
+        } label: {
+            Image(systemName: "speaker.wave.2.fill")
+                .font(.system(size: 40, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 110, height: 110)
+                .background(Circle().fill(lionTeal))
+                .shadow(color: lionTeal.opacity(0.7), radius: 16)
+        }
+        .phaseAnimator([1.0, 1.15]) { content, scale in
+            content.scaleEffect(scale)
+        } animation: { _ in
+            .easeInOut(duration: 0.6)
+        }
+    }
+    // MARK: - Got screen
+
+    var gotExtras: some View {
+        ZStack(alignment: .topLeading) {
+            if viewModel.itemIndex == 0 {
+                Image("bunny")
+                    .resizable().scaledToFit()
+                    .transition(.opacity)
+                    .place(x: 1098, y: 628, width: 34, height: 62)
+                Image("goat")
+                    .resizable().scaledToFit()
+                    .transition(.opacity)
+                    .place(x: 1147, y: 595, width: 76, height: 103)
+                Image("duck")
+                    .resizable().scaledToFit()
+                    .transition(.opacity)
+                    .place(x: 1224, y: 638, width: 36, height: 46)
+            }
+
+            Image("cat_cheer")
+                .resizable().scaledToFit()
+                .place(x: 30, y: 571, width: 270, height: 388)
+                .transition(.identity)
+        }
+    }
+
+    
     // MARK: - Test panel (temporary)
 
     var testPanel: some View {
@@ -186,22 +329,50 @@ struct LionWorldView: View {
 
     var storyScene: some View {
         ZStack(alignment: .topLeading) {
-            Image(viewModel.isEarned(0) ? "tree" : "tree_dark")
-                .resizable().scaledToFit()
-                .place(x: 330, y: 140, width: 420, height: 555)
+            storyBackdrop
+                .blur(radius: isFocusStep ? 8 : 0)
 
-            if viewModel.isEarned(1) {
-                Ellipse()
-                    .fill(lionCoral)
-                    .place(x: 470, y: 790, width: 380, height: 90)
-                Image("cake")
-                    .resizable().scaledToFit()
-                    .place(x: 585, y: 680, width: 150, height: 150)
+            Image(cubPose)
+                .resizable().scaledToFit()
+                .place(x: 811, y: 555, width: 248, height: 327)
+        }
+    }
+
+    var storyBackdrop: some View {
+        ZStack(alignment: .topLeading) {
+            Image(viewModel.isEarned(0) ? "tree_lit" : "tree_dark")
+                .resizable().scaledToFit()
+                .id(viewModel.isEarned(0))
+                .transition(.opacity)
+                .place(x: 330, y: 140, width: 420, height: 555)
+            if viewModel.isEarned(0) {
+                ForEach(0..<lanternSpots.count, id: \.self) { index in
+                    LionLantern(swingTime: swingTimes[index])
+                        .place(x: lanternSpots[index].x, y: lanternSpots[index].y,
+                               width: 50, height: 66)
+                }
+                .transition(.opacity)
             }
 
-            if viewModel.isEarned(0) {
+            if showBlanket {
+                Ellipse()
+                    .fill(lionCoral)
+                    .overlay(Ellipse().stroke(lionBrown.opacity(0.5), lineWidth: 5))
+                    .overlay(Ellipse().stroke(lionCream.opacity(0.8), lineWidth: 4).padding(16))
+                    .place(x: 470, y: 790, width: 380, height: 90)
+            }
+
+            if viewModel.isEarned(1) {
+                Image("cake")
+                    .resizable().scaledToFit()
+                    .transition(.scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
+                    .place(x: 585, y: 705, width: 150, height: 150)
+            }
+
+            if friendsArrived {
                 Image("goat")
                     .resizable().scaledToFit()
+                    .transition(.opacity)
                     .place(x: 990, y: 600, width: 150, height: 210)
                 Image("bunny")
                     .resizable().scaledToFit()
@@ -210,26 +381,11 @@ struct LionWorldView: View {
                     .resizable().scaledToFit()
                     .place(x: 1150, y: 740, width: 80, height: 90)
             }
-
-            Image(cubPose)
-                .resizable().scaledToFit()
-                .place(x: 780, y: 540, width: 220, height: 310)
         }
     }
-
     // MARK: - Find screen
 
-    var findScene: some View {
-        ZStack(alignment: .topLeading) {
-            storyScene
-
-            Image("cat_listen")
-                .resizable().scaledToFit()
-                .place(x: 40, y: 600, width: 250, height: 359)
-
-            needBubble
-        }
-    }
+    
 
     var needBubble: some View {
         ZStack(alignment: .topLeading) {
@@ -246,6 +402,11 @@ struct LionWorldView: View {
             Image(viewModel.currentItem.imageName)
                 .resizable().scaledToFit()
                 .place(x: 906, y: 304, width: 128, height: 128)
+        }
+        .phaseAnimator([false, true]) { content, isUp in
+            content.offset(y: isUp ? -10 : 0)
+        } animation: { _ in
+            .easeInOut(duration: 1.8)
         }
     }
 }

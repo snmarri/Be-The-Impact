@@ -10,6 +10,7 @@ import SwiftUI
 let lionBrown = Color(red: 0.48, green: 0.31, blue: 0.18)
 let lionCream = Color(red: 0.98, green: 0.95, blue: 0.88)
 let lionCoral = Color(red: 0.91, green: 0.44, blue: 0.32)
+let lionTeal = Color(red: 0.16, green: 0.62, blue: 0.56)
 
 struct LionLetterSign: View {
     let letter: ArabicLetter
@@ -101,5 +102,29 @@ struct LionCloudShape: Shape {
         path.addQuadCurve(to: p(60, 150), control: p(80, 162))
         path.closeSubpath()
         return path
+    }
+}
+struct LionLantern: View {
+    let swingTime: Double
+
+    var body: some View {
+        Image("lantern")
+            .resizable().scaledToFit()
+            .background(
+                Circle()
+                    .fill(Color(red: 1, green: 0.85, blue: 0.45))
+                    .frame(width: 95, height: 95)
+                    .blur(radius: 20)
+                    .phaseAnimator([0.35, 0.75]) { glow, amount in
+                        glow.opacity(amount)
+                    } animation: { _ in
+                        .easeInOut(duration: 1.4)
+                    }
+            )
+            .phaseAnimator([false, true]) { lantern, swingRight in
+                lantern.rotationEffect(.degrees(swingRight ? 5 : -5), anchor: .top)
+            } animation: { _ in
+                .easeInOut(duration: swingTime)
+            }
     }
 }
