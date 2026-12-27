@@ -40,7 +40,7 @@ struct MapView: View {
         case 0:
             DalLessonView(onExit: exitWorld, onFinish: { finishWorld(0) })
         case 1:
-            MeemWorldView(onExit: exitWorld, onFinish: { finishWorld(1) })
+            GoatWorld(onExit: exitWorld, onFinish: { finishWorld(1) })
         default:
             LionWorld(onExit: exitWorld, onFinish: { finishWorld(2) })
         }

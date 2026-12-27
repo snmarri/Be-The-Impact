@@ -70,6 +70,7 @@ struct FloorItems: View {
             if let p = item.floorPosition {
                 Image(item.doneImage)
                     .resizable().scaledToFit()
+                    .transition(.scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
                     .frame(height: h * 0.10)
                     .position(x: w * p.x, y: h * p.y)
             }

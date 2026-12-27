@@ -14,9 +14,9 @@ final class WorldViewModel {
     var isRecording = false
     var lastHeardLetter: ArabicLetter?
 
-    let listensNeeded = 3
-    let triesBeforeHint = 2
-    let triesBeforeMovingOn = 3
+    let listensNeeded = 1
+    let triesBeforeHint = 1
+    let triesBeforeMovingOn = 2
 
     // يتنادى لما الطفل يكسب أداة أو يخلص العالم (للحفظ)
     var onItemEarned: ((Int) -> Void)?
@@ -60,10 +60,13 @@ final class WorldViewModel {
         }
     }
 
-    func speakerTapped() {
+    /// زر السماعة: الشخصية تنطق الحرف، وبعدها يروح للمايك (نفس عالم الدب)
+    func speakerTapped() async {
+        guard step == .listen else { return }
         speech.speak(world.letter)
         listenCount += 1
-        if listenCount >= listensNeeded {
+        try? await Task.sleep(for: .seconds(1.2))
+        if step == .listen && listenCount >= listensNeeded {
             step = .record
         }
     }
@@ -88,10 +91,13 @@ final class WorldViewModel {
         if success {
             earnItem()
         } else {
+            // غلط: يرجع يسمع ويحاول مرة ثانية، وبعد محاولتين يكمل حتى لو غلط
             failedTries += 1
-            // بعد ٣ محاولات يكمل، عشان الطفل ما يزهق
             if failedTries >= triesBeforeMovingOn {
                 earnItem()
+            } else {
+                listenCount = 0
+                step = .listen
             }
         }
     }

@@ -86,9 +86,9 @@ final class DalLessonViewModel {
         if result.isCorrect {
             finishRecording()
         } else {
+            // غلط: يرجع يسمع ويحاول مرة ثانية، وبعد محاولتين يكمل حتى لو غلط
             failedTries += 1
-            // بعد ٣ محاولات يكمل، عشان الطفل ما يزهق
-            if failedTries >= 3 { finishRecording() } else { goListen() }
+            if failedTries >= 2 { finishRecording() } else { goListen() }
         }
     }
 

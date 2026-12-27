@@ -124,8 +124,9 @@ struct WorldView<Dream: View, Story: View>: View {
             RewardRope(items: viewModel.items, earnedCount: viewModel.earnedCount)
                 .place(x: 428, y: 40, width: 520, height: 160)
 
+            // نفس مكان لوحة الحرف في عالم الدب
             LetterSign(letter: viewModel.world.letter)
-                .place(x: 1116, y: 78, width: 220, height: 190)
+                .place(x: 1156, y: 81, width: 220, height: 190)
         }
     }
 
@@ -138,49 +139,39 @@ struct WorldView<Dream: View, Story: View>: View {
             }
         } label: {
             Image(systemName: "arrow.right")
-                .font(.system(size: 60, weight: .bold))
+                .font(.system(size: 42, weight: .bold))
                 .foregroundStyle(.white)
-                .frame(width: 160, height: 160)
-                .background(Circle().fill(.green))
+                .frame(width: 114, height: 114)
+                .background(Circle().fill(Color(red: 0.35, green: 0.64, blue: 0.33)))
+                .shadow(color: .black.opacity(0.25), radius: 5, y: 5)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("التالي")
-        .place(x: 1166, y: 812, width: 160, height: 160)
+        .place(x: 1251, y: 830, width: 114, height: 114)
     }
 
+    // نفس زر السماعة والمايك في عالم الدب
     func bigButton(symbol: String, color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 64, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 160, height: 160)
-                .background(Circle().fill(color))
-                .shadow(color: color.opacity(0.7), radius: 24)
+            ZStack {
+                PulseHalo(color: color)
+                    .frame(width: 248, height: 248)
+                Circle()
+                    .fill(color)
+                    .frame(width: 155, height: 155)
+                    .shadow(radius: 6)
+                Image(systemName: symbol)
+                    .font(.system(size: 62))
+                    .foregroundStyle(.white)
+            }
         }
-    }
-
-    var hearAgainButton: some View {
-        Button {
-            viewModel.backToListening()
-        } label: {
-            Image(systemName: "speaker.wave.2.fill")
-                .font(.system(size: 40, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 110, height: 110)
-                .background(Circle().fill(worldTeal))
-                .shadow(color: worldTeal.opacity(0.7), radius: 16)
-        }
-        .accessibilityLabel("اسمع الحرف مرة ثانية")
-        .phaseAnimator([1.0, 1.15]) { content, scale in
-            content.scaleEffect(scale)
-        } animation: { _ in
-            .easeInOut(duration: 0.6)
-        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Listen and record screens
 
     func focusControls(isListening: Bool) -> some View {
-        let color = isListening ? worldTeal : worldCoral
+        let color = isListening ? worldButtonTeal : worldButtonCoral
 
         return ZStack(alignment: .topLeading) {
             RewardRope(items: viewModel.items, earnedCount: viewModel.earnedCount)
@@ -194,49 +185,36 @@ struct WorldView<Dream: View, Story: View>: View {
 
             if isListening {
                 bigButton(symbol: "speaker.wave.2.fill", color: color) {
-                    viewModel.speakerTapped()
+                    Task { await viewModel.speakerTapped() }
                 }
                 .accessibilityLabel("اسمع الحرف")
-                .place(x: 608, y: 525, width: 160, height: 160)
+                .place(x: 564, y: 485, width: 248, height: 248)
 
-                Image(systemName: "wave.3.right",
-                      variableValue: Double(viewModel.listenCount) / Double(viewModel.listensNeeded))
-                    .font(.system(size: 70, weight: .bold))
+                Image(systemName: "wave.3.right")
+                    .font(.system(size: 93, weight: .light))
                     .foregroundStyle(.white)
                     .accessibilityHidden(true)
-                    .place(x: 780, y: 560, width: 90, height: 90)
+                    .place(x: 819, y: 563, width: 92, height: 92)
             } else {
-                bigButton(symbol: viewModel.isRecording ? "waveform" : "mic.fill", color: color) {
+                bigButton(symbol: "mic.fill", color: color) {
                     Task { await viewModel.micTapped() }
                 }
                 .disabled(viewModel.isRecording)
-                .scaleEffect(viewModel.isRecording ? 1.12 : 1)
-                .animation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true), value: viewModel.isRecording)
                 .accessibilityLabel(viewModel.isRecording ? "أسمعك الحين" : "قل الحرف")
-                .place(x: 608, y: 525, width: 160, height: 160)
+                .place(x: 564, y: 485, width: 248, height: 248)
 
-                Image(systemName: "waveform")
-                    .font(.system(size: 56, weight: .bold))
-                    .foregroundStyle(.yellow)
-                    .opacity(viewModel.isRecording ? 1 : 0.6)
-                    .accessibilityHidden(true)
-                    .place(x: 648, y: 705, width: 80, height: 70)
-
-                if viewModel.shouldSuggestListening {
-                    hearAgainButton
-                        .place(x: 370, y: 560, width: 110, height: 110)
+                // الأعمدة تطلع بس وقت الطفل يتكلم (بعد ما يضغط المايك)
+                if viewModel.isRecording {
+                    DalSoundBars()
+                        .scaleEffect(1.24)
+                        .accessibilityHidden(true)
+                        .place(x: 638, y: 806, width: 100, height: 60)
+                        .transition(.opacity)
                 }
-
-                #if DEBUG
-                Button("✗ Wrong (test)") {
-                    viewModel.recordingFinished(success: false)
-                }
-                .buttonStyle(.borderedProminent)
-                .place(x: 40, y: 40, width: 220, height: 60)
-                #endif
             }
         }
         .animation(.easeInOut(duration: 0.5), value: viewModel.step)
+        .animation(.easeInOut(duration: 0.3), value: viewModel.isRecording)
     }
 
     // MARK: - Find screen
@@ -305,14 +283,15 @@ struct WorldView<Dream: View, Story: View>: View {
     var mapButton: some View {
         Button(action: onExit) {
             Image(systemName: "map")
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 25))
                 .foregroundStyle(worldBrown)
-                .frame(width: 90, height: 90)
+                .frame(width: 67, height: 67)
                 .background(Circle().fill(worldCream))
                 .shadow(radius: 3)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("الخريطة")
-        .place(x: 40, y: 40, width: 90, height: 90)
+        // نفس مكان وحجم زر الخريطة في عالم الدب
+        .place(x: 5, y: 60, width: 67, height: 67)
     }
 }

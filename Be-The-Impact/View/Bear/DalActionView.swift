@@ -55,10 +55,12 @@ struct DalActionView: View {
                     .accessibilityLabel(vm.isRecording ? "أسمعك الحين" : "قل الحرف")
                     .position(x: w * 0.50, y: h * 0.59)
 
-                    DalSoundBars()
-                        .opacity(vm.isRecording ? 1 : 0.4)
-                        .accessibilityHidden(true)
-                        .position(x: w * 0.50, y: h * 0.81)
+                    // الأعمدة تطلع بس وقت الطفل يتكلم (بعد ما يضغط المايك)
+                    if vm.isRecording {
+                        DalSoundBars()
+                            .accessibilityHidden(true)
+                            .position(x: w * 0.50, y: h * 0.81)
+                    }
                 }
             }
             .frame(width: w, height: h)

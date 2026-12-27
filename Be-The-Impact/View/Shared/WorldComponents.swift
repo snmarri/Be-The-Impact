@@ -5,6 +5,10 @@ let worldCream = Color(red: 0.98, green: 0.95, blue: 0.88)
 let worldCoral = Color(red: 0.91, green: 0.44, blue: 0.32)
 let worldTeal = Color(red: 0.16, green: 0.62, blue: 0.56)
 
+// ألوان زر السماعة والمايك (نفس عالم الدب)
+let worldButtonTeal = Color(red: 0.29, green: 0.62, blue: 0.56)
+let worldButtonCoral = Color(red: 0.88, green: 0.46, blue: 0.36)
+
 struct LetterSign: View {
     let letter: ArabicLetter
 
@@ -18,7 +22,7 @@ struct LetterSign: View {
             Text(letter.rawValue)
                 .font(.system(size: 110, weight: .bold, design: .rounded))
                 .foregroundStyle(.black.opacity(0.85))
-                .offset(y: 12)
+                .offset(y: letterOffset)
             Capsule()
                 .fill(worldCoral)
                 .frame(width: 60, height: 16)
@@ -28,6 +32,16 @@ struct LetterSign: View {
         .frame(width: 220, height: 190)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("حرف \(letter.rawValue)")
+    }
+
+    // كل حرف شكله مختلف (م له ذيل تحت، ش له نقط فوق)
+    // فنحركه شوي عشان يطلع بنص اللوحة
+    private var letterOffset: CGFloat {
+        switch letter {
+        case .meem:  return -10
+        case .dal:   return 4
+        case .sheen: return 10
+        }
     }
 }
 
