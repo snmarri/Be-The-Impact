@@ -6,15 +6,27 @@ struct MapView: View {
     @State private var playing: Int? = nil
     @State private var catX = 0.737
     @State private var walking = false
-
+    @State private var showSplash = true
+    
     let letters = ["د", "م", "ش"]
-    let images = ["Bear", "MapGoat", "Lion"]
-    let shadows = ["Bear", "GoatShadow", "LionShadow"]
+    let images = ["bear 1", "MapGoat", "Lion"]
+    let shadows = ["bear 1", "GoatShadow", "LionShadow"]
     let places = [0.857, 0.51, 0.174]
     let catPlaces = [0.737, 0.66, 0.35, 0.31]
 
     var body: some View {
-        if let level = playing {
+        if showSplash {
+            Image("Splash")
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
+                .statusBarHidden()
+                .task {
+                    try? await Task.sleep(for: .seconds(2))
+                    showSplash = false
+                }
+        } else if let level = playing {
             world(level)
         } else {
             map
@@ -81,6 +93,7 @@ struct MapView: View {
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
+        .ignoresSafeArea()
         .onAppear {
             withAnimation(.easeInOut(duration: 1.6)) {
                 catX = catPlaces[min(done, 3)]
