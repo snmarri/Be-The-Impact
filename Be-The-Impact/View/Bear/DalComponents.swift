@@ -43,14 +43,8 @@ struct ItemStrip: View {
                     RoundedRectangle(cornerRadius: 14)
                         .stroke(vm.isCurrent(i) ? Color.yellow : Color.dalBrown, lineWidth: 4)
 
-                    if vm.hasStar(i) {
-                        Image(item.image).resizable().scaledToFit().padding(10)
-                    } else {
-                        Image(item.image)
-                            .renderingMode(.template)
-                            .resizable().scaledToFit().padding(10)
-                            .foregroundStyle(Color.dalDark)
-                    }
+                    Image(vm.hasStar(i) ? item.doneImage : item.shadowImage)
+                        .resizable().scaledToFit().padding(10)
                 }
                 .frame(width: 76, height: 76)
                 .overlay(alignment: .topTrailing) {
@@ -74,7 +68,7 @@ struct FloorItems: View {
     var body: some View {
         ForEach(Array(vm.floorItems.enumerated()), id: \.offset) { _, item in
             if let p = item.floorPosition {
-                Image(item.image)
+                Image(item.doneImage)
                     .resizable().scaledToFit()
                     .frame(height: h * 0.10)
                     .position(x: w * p.x, y: h * p.y)
@@ -167,6 +161,27 @@ struct DalSoundBars: View {
                     )
             }
         }
+        .onAppear { on = true }
+    }
+}
+
+// ثلاث نجوم كبيرة تحت الشريط
+struct BigStars: View {
+    var size: CGFloat
+    @State private var on = false
+
+    var body: some View {
+        HStack(spacing: size * 0.35) {
+            ForEach(0..<3, id: \.self) { _ in
+                Image(systemName: "star.fill")
+                    .font(.system(size: size))
+                    .foregroundStyle(.yellow)
+                    .shadow(radius: 2)
+            }
+        }
+        .scaleEffect(on ? 1.0 : 0.3)
+        .opacity(on ? 1 : 0)
+        .animation(.spring(response: 0.5, dampingFraction: 0.55), value: on)
         .onAppear { on = true }
     }
 }

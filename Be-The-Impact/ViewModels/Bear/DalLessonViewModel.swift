@@ -4,7 +4,9 @@ import Observation
 enum DalStep { case intro, find, listen, record, reward, ending }
 
 struct DalItem {
-    let image: String
+    let image: String           // فقاعة التفكير
+    let doneImage: String       // بعد ما ياخذها (الشريط والأرض)
+    let shadowImage: String     // ظل الإطار الفاضي
     let rewardBear: String
     let floorPosition: CGPoint?
 }
@@ -12,9 +14,15 @@ struct DalItem {
 @Observable
 final class DalLessonViewModel {
     let items: [DalItem] = [
-        DalItem(image: "item_bucket",   rewardBear: "bear_bucket", floorPosition: CGPoint(x: 0.35, y: 0.78)),
-        DalItem(image: "item_notebook", rewardBear: "bear_draw",   floorPosition: CGPoint(x: 0.64, y: 0.80)),
-        DalItem(image: "item_bike",     rewardBear: "bear_bike",   floorPosition: nil)
+        DalItem(image: "bucket", doneImage: "bucket_honey", shadowImage: "bucket_shadow",
+                rewardBear: "bear_honey",
+                floorPosition: CGPoint(x: 0.35, y: 0.78)),
+        DalItem(image: "notebook", doneImage: "notebook", shadowImage: "notebook_shadow",
+                rewardBear: "bear_writing",
+                floorPosition: CGPoint(x: 0.64, y: 0.80)),
+        DalItem(image: "bike", doneImage: "bike", shadowImage: "bike_shadow",
+                rewardBear: "bear_bike",
+                floorPosition: nil)
     ]
 
     var step: DalStep = .intro

@@ -9,7 +9,7 @@ struct DalActionView: View {
             let h = geo.size.height
 
             ZStack {
-                Image("dal_room")
+                Image("bear_home_soft")
                     .resizable().scaledToFill()
                     .frame(width: w, height: h).clipped()
                     .scaleEffect(1.06)
@@ -18,12 +18,12 @@ struct DalActionView: View {
 
                 FloorItems(vm: vm, w: w, h: h)
 
-                Image("cat_wave")
+                Image("cat_listen")
                     .resizable().scaledToFit()
                     .frame(height: h * 0.35)
                     .position(x: w * 0.26, y: h * 0.69)
 
-                Image("bear_think")
+                Image("bear_worried")
                     .resizable().scaledToFit()
                     .frame(height: h * 0.37)
                     .opacity(0.55)

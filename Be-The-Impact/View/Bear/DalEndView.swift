@@ -9,7 +9,7 @@ struct DalEndView: View {
             let h = geo.size.height
 
             ZStack {
-                Image("dal_meadow")
+                Image("map_forest")
                     .resizable().scaledToFill()
                     .frame(width: w, height: h).clipped()
 
@@ -17,11 +17,12 @@ struct DalEndView: View {
                     .frame(height: h * 0.40)
                     .position(x: w * 0.12, y: h * 0.74)
 
-                Image("dal_hug").resizable().scaledToFit()
+                Image("grandma_hug").resizable().scaledToFit()
                     .frame(height: h * 0.55)
                     .position(x: w * 0.50, y: h * 0.66)
 
                 ItemStrip(vm: vm).position(x: w * 0.50, y: h * 0.12)
+                BigStars(size: h * 0.05).position(x: w * 0.50, y: h * 0.235)
                 DalLetterSign(size: h * 0.20).position(x: w * 0.90, y: h * 0.17)
                 ArrowButton { vm.finish() }.position(x: w * 0.92, y: h * 0.86)
             }

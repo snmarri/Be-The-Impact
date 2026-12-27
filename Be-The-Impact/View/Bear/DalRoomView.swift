@@ -7,12 +7,12 @@ struct DalRoomView: View {
         switch vm.step {
         case .reward: return "cat_cheer"
         case .intro:  return "cat_point"
-        default:      return "cat_wave"
+        default:      return "cat_listen"
         }
     }
 
     private var bearImage: String {
-        vm.step == .reward ? vm.currentItem.rewardBear : "bear_think"
+        vm.step == .reward ? vm.currentItem.rewardBear : "bear_worried"
     }
 
     var body: some View {
@@ -21,7 +21,7 @@ struct DalRoomView: View {
             let h = geo.size.height
 
             ZStack {
-                Image("dal_room")
+                Image("bear_home_soft")
                     .resizable().scaledToFill()
                     .frame(width: w, height: h).clipped()
 
@@ -40,6 +40,9 @@ struct DalRoomView: View {
                 bubble.position(x: w * 0.64, y: h * 0.30)
 
                 ItemStrip(vm: vm).position(x: w * 0.50, y: h * 0.12)
+                if vm.step == .reward {
+                    BigStars(size: h * 0.05).position(x: w * 0.50, y: h * 0.235)
+                }
                 DalLetterSign(size: h * 0.20).position(x: w * 0.90, y: h * 0.17)
                 MapButton { vm.goMap() }.position(x: w * 0.06, y: h * 0.09)
                 ArrowButton { advance() }.position(x: w * 0.92, y: h * 0.86)
@@ -53,10 +56,10 @@ struct DalRoomView: View {
         if vm.step == .intro {
             ThoughtBubble {
                 HStack(spacing: 10) {
-                    Image("item_bike").resizable().scaledToFit().frame(height: 80)
-                    Image("item_notebook").resizable().scaledToFit().frame(height: 60)
-                    Image("item_bucket").resizable().scaledToFit().frame(height: 60)
-                    Image("dal_grandma").resizable().scaledToFit().frame(height: 90)
+                    Image("bike").resizable().scaledToFit().frame(height: 80)
+                    Image("notebook").resizable().scaledToFit().frame(height: 60)
+                    Image("bucket_honey").resizable().scaledToFit().frame(height: 60)
+                    Image("grandma").resizable().scaledToFit().frame(height: 90)
                 }
             }
         } else if vm.step == .find {
