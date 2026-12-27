@@ -22,7 +22,6 @@ struct DalEndView: View {
                     .position(x: w * 0.50, y: h * 0.66)
 
                 ItemStrip(vm: vm).position(x: w * 0.50, y: h * 0.12)
-                BigStars(size: h * 0.05).position(x: w * 0.50, y: h * 0.235)
                 DalLetterSign(size: h * 0.20).position(x: w * 0.90, y: h * 0.17)
                 ArrowButton { vm.finish() }.position(x: w * 0.92, y: h * 0.86)
             }

@@ -1,91 +1,155 @@
 import SwiftUI
 
-// قصة العنزة: المشهد يتغير كل ما كسب الطفل أداة
-// القارب ← المفتاح يفتح القفل ← المظلة وقت المطر
+// قصة العنزة: تعبر القناة عشان تلعب مع أصحابها
+// القارب (مربوط بقفل) ← المفتاح يفك القفل والقارب ينجرف بالنص ← المجداف توصل لأصحابها
 struct GoatStoryScene: View {
     let viewModel: WorldViewModel
 
-    private var isDone: Bool { viewModel.earnedCount == viewModel.items.count }
-    private var isRaining: Bool { viewModel.itemIndex == 2 && !isDone }
+    @State private var keyAtLock = false // المفتاح وصل للقفل
+    @State private var unlocked = false  // القفل انفتح
+    @State private var drifted = false   // القارب انجرف لنص القناة
+    @State private var rowed = false     // العنزة جدّفت لعند الجزيرة
+    @State private var arrived = false   // نزلت وصارت تلعب مع أصحابها
 
-    private var goatPose: String {
-        if isDone { return "goat_umbrella_boat" }
-        if isRaining { return "goat_wet_boat" }
-        return viewModel.step == .got ? "goat_jump" : "goat_sad"
-    }
+    private var earned: Int { viewModel.earnedCount }
+    private var isDone: Bool { earned == viewModel.items.count }
+
+    // الأماكن على اللوحة (1376×1032)
+    private let dockBox  = CGRect(x: 640, y: 690, width: 250, height: 133)  // القارب عند العمود
+    private let driftBox = CGRect(x: 800, y: 651, width: 300, height: 168)  // نص القناة
+    private let islandDock = CGPoint(x: -150, y: -45)                        // من نص القناة لعند الجزيرة
+    private let lockBox  = CGRect(x: 557, y: 684, width: 97, height: 106)   // العمود مع القفل
+    private let ropeKey  = CGPoint(x: 688, y: 166)                           // مكان المفتاح بالحبل فوق
+
+    // قبل المفتاح، أو وقت المفتاح لسا ما فتح القفل
+    private var lockClosed: Bool { earned < 2 || (earned == 2 && !unlocked) }
+
+    // لمعة على الماي
+    static let waterSparkles: [CGPoint] = [
+        CGPoint(x: 300, y: 720), CGPoint(x: 420, y: 760), CGPoint(x: 610, y: 700),
+        CGPoint(x: 760, y: 745), CGPoint(x: 980, y: 700), CGPoint(x: 1100, y: 760),
+        CGPoint(x: 870, y: 770)
+    ]
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if isRaining {
-                Color.black.opacity(0.35)
-                    .frame(width: 1376, height: 1032)
-                    .transition(.opacity)
-                GoatRain()
-                    .frame(width: 1376, height: 1032)
-                    .transition(.opacity)
-            }
+            Twinkles(spots: GoatStoryScene.waterSparkles)
 
-            if isDone {
-                Image("rainbow")
-                    .resizable().scaledToFit()
-                    .opacity(0.7)
-                    .transition(.opacity)
-                    .place(x: 406, y: 296, width: 482, height: 253)
-                    .accessibilityHidden(true)
-                Image("bunny")
-                    .resizable().scaledToFit()
-                    .transition(.opacity)
-                    .place(x: 451, y: 545, width: 62, height: 96)
-                Image("duck")
-                    .resizable().scaledToFit()
-                    .transition(.opacity)
-                    .place(x: 698, y: 580, width: 62, height: 78)
-            } else {
-                // أصحابها يلعبون بعيد
-                Image("friends_play")
-                    .resizable().scaledToFit()
-                    .place(x: 531, y: 484, width: 175, height: 143)
-                    .accessibilityHidden(true)
-            }
+            // أصحابها يلعبون على الجزيرة
+            Image("friends_play")
+                .resizable().scaledToFit()
+                .place(x: 531, y: 484, width: 175, height: 143)
+                .accessibilityLabel("أصحاب العنزة يلعبون")
 
-            // القارب ينتظر (مربوط بالقفل) لين تركب فيه العنزة وقت المطر
-            if (1...2).contains(viewModel.earnedCount) && !isRaining {
+            // ١) بعد القارب: القارب يطلع عند العمود ومربوط بالقفل
+            if earned >= 1 && lockClosed {
                 Image("boat")
                     .resizable().scaledToFit()
+                    .bobbing()
                     .transition(.scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
-                    .place(x: 323, y: 628, width: 234, height: 127)
-                    .accessibilityLabel("القارب")
+                    .place(x: dockBox.minX, y: dockBox.minY,
+                           width: dockBox.width, height: dockBox.height)
+                    .accessibilityLabel("القارب مربوط")
             }
 
-            // القفل يختفي بعد المفتاح
-            if viewModel.earnedCount < 2 {
+            // العمود مع القفل موجود من البداية لين المفتاح يفتحه
+            if lockClosed {
                 GoatLock()
                     .transition(.scale.combined(with: .opacity))
-                    .place(x: 557, y: 684, width: 97, height: 106)
+                    .place(x: lockBox.minX, y: lockBox.minY,
+                           width: lockBox.width, height: lockBox.height)
             }
 
-            goat
-        }
-    }
+            // المفتاح يطير من الحبل لعند القفل
+            if earned == 2 && !unlocked {
+                Image("key")
+                    .resizable().scaledToFit()
+                    .frame(width: 70, height: 80)
+                    .rotationEffect(.degrees(keyAtLock ? 0 : -30))
+                    .position(x: keyAtLock ? lockBox.midX + 8 : ropeKey.x,
+                              y: keyAtLock ? lockBox.midY + 10 : ropeKey.y)
+                    .transition(.opacity)
+                    .accessibilityLabel("المفتاح يفتح القفل")
+            }
 
-    // العنزة يمين، وبعيد عن زر التالي
-    @ViewBuilder
-    private var goat: some View {
-        if isDone {
-            Image(goatPose)
-                .resizable().scaledToFit()
-                .place(x: 840, y: 490, width: 300, height: 388)
-                .accessibilityLabel("العنزة فرحانة بالقارب والمظلة")
-        } else if isRaining {
-            Image(goatPose)
-                .resizable().scaledToFit()
-                .place(x: 850, y: 520, width: 280, height: 349)
-                .accessibilityLabel("العنزة مبلولة")
-        } else {
-            Image(goatPose)
-                .resizable().scaledToFit()
-                .place(x: 860, y: 540, width: 260, height: 350)
-                .accessibilityLabel(viewModel.step == .got ? "العنزة فرحانة" : "العنزة")
+            // ٢) بعد ما ينفتح القفل: العنزة بالقارب، والقارب ينجرف لنص القناة (ما عندها مجداف)
+            if earned == 2 && unlocked {
+                Image("goat_boat")
+                    .resizable().scaledToFit()
+                    .bobbing()
+                    .place(x: driftBox.minX, y: driftBox.minY,
+                           width: driftBox.width, height: driftBox.height)
+                    .offset(x: drifted ? 0 : dockBox.midX - driftBox.midX,
+                            y: drifted ? 0 : dockBox.midY - driftBox.midY)
+                    .transition(.opacity)
+                    .accessibilityLabel("العنزة بالقارب، والقارب انجرف")
+            }
+
+            // ٣) بعد المجداف: تجدّف لعند الجزيرة، وبعدين تنزل تلعب مع أصحابها
+            if isDone && !arrived {
+                Image("goat_rowing")
+                    .resizable().scaledToFit()
+                    .bobbing()
+                    .place(x: driftBox.minX, y: driftBox.minY,
+                           width: driftBox.width, height: driftBox.height)
+                    .offset(x: rowed ? islandDock.x : 0, y: rowed ? islandDock.y : 0)
+                    .transition(.opacity)
+                    .accessibilityLabel("العنزة تجدّف")
+            }
+
+            if isDone && arrived {
+                // القارب واقف عند الجزيرة
+                Image("boat")
+                    .resizable().scaledToFit()
+                    .place(x: driftBox.minX + islandDock.x, y: driftBox.minY + islandDock.y + 20,
+                           width: 260, height: 138)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+
+                // العنزة تلعب مع أصحابها (نفس الحلم)
+                Image("goat_jump")
+                    .resizable().scaledToFit()
+                    .place(x: 425, y: 480, width: 110, height: 150)
+                    .transition(.scale(scale: 0.3, anchor: .bottom).combined(with: .opacity))
+                    .accessibilityLabel("العنزة تلعب مع أصحابها")
+            }
+
+            // العنزة واقفة على الطرف (قبل ما تركب القارب)
+            if lockClosed {
+                Image(viewModel.step == .got ? "goat_jump" : "goat_sad")
+                    .resizable().scaledToFit()
+                    .alive(sad: viewModel.step == .find, active: !viewModel.isFocusStep)
+                    .happyHop(trigger: earned)
+                    .place(x: earned == 1 ? 820 : 860, y: 540, width: 260, height: 350)
+                    .accessibilityLabel(viewModel.step == .got ? "العنزة فرحانة" : "العنزة")
+            }
+        }
+        .animation(.easeInOut(duration: 0.8), value: earned >= 1)
+        // المفتاح يروح للقفل ← القفل ينفتح ← العنزة تركب والقارب ينجرف
+        .task(id: earned) {
+            guard earned == 2 else { return }
+            keyAtLock = false
+            unlocked = false
+            drifted = false
+            // نستنى المفتاح يطير للحبل أول، وبعدين يروح للقفل
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeInOut(duration: 1.2)) { keyAtLock = true }
+            try? await Task.sleep(for: .seconds(1.4))
+            withAnimation(.easeInOut(duration: 0.5)) { unlocked = true }
+            try? await Task.sleep(for: .seconds(0.7))
+            withAnimation(.easeInOut(duration: 2.2)) { drifted = true }
+        }
+        // تجدّف لعند الجزيرة، وبعدين تنزل تلعب
+        .task(id: isDone) {
+            guard isDone else {
+                rowed = false
+                arrived = false
+                return
+            }
+            try? await Task.sleep(for: .seconds(0.5))
+            withAnimation(.easeInOut(duration: 2.0)) { rowed = true }
+            try? await Task.sleep(for: .seconds(2.2))
+            withAnimation(.easeInOut(duration: 0.7)) { arrived = true }
         }
     }
 }
@@ -96,23 +160,5 @@ struct GoatLock: View {
         Image("lock_post")
             .resizable().scaledToFit()
             .accessibilityLabel("القارب مقفل")
-    }
-}
-
-// المطر وقت البحث عن المظلة
-private struct GoatRain: View {
-    var body: some View {
-        Canvas { context, size in
-            for index in 0..<50 {
-                let x = CGFloat((index * 61) % 97) / 97 * size.width
-                let y = CGFloat((index * 29) % 89) / 89 * size.height
-                var drop = Path()
-                drop.move(to: CGPoint(x: x, y: y))
-                drop.addLine(to: CGPoint(x: x - 10, y: y + 32))
-                context.stroke(drop, with: .color(.white.opacity(0.7)), lineWidth: 3)
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }

@@ -15,7 +15,8 @@ final class AudioRecorder {
     }
 
     /// يسجل لمدة محددة ويرجع رابط الملف
-    func record(seconds: Double = 2.0) async -> URL? {
+    /// onLevel: يرجع قوة الصوت (0 هادي ← 1 عالي) كل شوي، عشان أعمدة الصوت تتحرك مع صوت الطفل
+    func record(seconds: Double = 2.0, onLevel: ((Double) -> Void)? = nil) async -> URL? {
         guard await requestPermission() else { return nil }
 
         #if os(iOS)
@@ -34,10 +35,23 @@ final class AudioRecorder {
 
         do {
             let recorder = try AVAudioRecorder(url: fileURL, settings: settings)
+            recorder.isMeteringEnabled = true
             self.recorder = recorder
             recorder.record()
-            try await Task.sleep(for: .seconds(seconds))
+
+            // كل 0.05 ثانية نقيس قوة الصوت
+            let steps = Int(seconds / 0.05)
+            for _ in 0..<steps {
+                try await Task.sleep(for: .seconds(0.05))
+                recorder.updateMeters()
+                let decibels = Double(recorder.averagePower(forChannel: 0))
+                // -45 أو أقل = هدوء (0)، -5 أو أعلى = صوت عالي (1)
+                let level = min(1, max(0, (decibels + 45) / 40))
+                onLevel?(level)
+            }
+
             recorder.stop()
+            onLevel?(0)
             self.recorder = nil
             return fileURL
         } catch {

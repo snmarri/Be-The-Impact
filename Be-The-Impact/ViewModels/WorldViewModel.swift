@@ -12,6 +12,7 @@ final class WorldViewModel {
     var failedTries = 0
     var worldFinished = false
     var isRecording = false
+    var soundLevel: Double = 0
     var lastHeardLetter: ArabicLetter?
 
     let listensNeeded = 1
@@ -77,7 +78,11 @@ final class WorldViewModel {
         isRecording = true
         defer { isRecording = false }
 
-        guard let url = await recorder.record() else {
+        defer { soundLevel = 0 }
+
+        guard let url = await recorder.record(onLevel: { [weak self] level in
+            self?.soundLevel = level
+        }) else {
             // ما فيه إذن مايك أو صار خطأ: ما نوقف الطفل
             recordingFinished(success: true)
             return

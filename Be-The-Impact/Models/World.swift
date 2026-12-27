@@ -14,7 +14,8 @@ extension World {
         background: "forest_night_soft",
         character: "cub",
         items: [
-            WorldItem(imageName: "tree"),
+            // بالحبل: فانوس، وبالغيمة: الشجرة منورة بالفوانيس
+            WorldItem(imageName: "lantern", bubbleImage: "tree"),
             WorldItem(imageName: "cake"),
             WorldItem(imageName: "plates")
         ]
@@ -39,7 +40,7 @@ extension World {
         items: [
             WorldItem(imageName: "boat"),
             WorldItem(imageName: "key"),
-            WorldItem(imageName: "umbrella")
+            WorldItem(imageName: "oar")
         ]
     )
 

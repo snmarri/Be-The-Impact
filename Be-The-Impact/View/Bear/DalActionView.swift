@@ -43,6 +43,12 @@ struct DalActionView: View {
                     .accessibilityLabel("اسمع الحرف")
                     .position(x: w * 0.50, y: h * 0.59)
 
+                    // أول إنجازين: يد تأشر على السماعة
+                    if vm.showsTutorial {
+                        TutorialHand(pointing: .up, size: h * 0.08)
+                            .position(x: w * 0.50, y: h * 0.75)
+                    }
+
                     Image(systemName: "wave.3.right")
                         .font(.system(size: h * 0.09, weight: .light))
                         .foregroundStyle(.white)
@@ -55,9 +61,15 @@ struct DalActionView: View {
                     .accessibilityLabel(vm.isRecording ? "أسمعك الحين" : "قل الحرف")
                     .position(x: w * 0.50, y: h * 0.59)
 
+                    // أول إنجازين: يد تأشر على المايك (تختفي وقت الطفل يتكلم)
+                    if vm.showsTutorial && !vm.isRecording {
+                        TutorialHand(pointing: .up, size: h * 0.08)
+                            .position(x: w * 0.50, y: h * 0.75)
+                    }
+
                     // الأعمدة تطلع بس وقت الطفل يتكلم (بعد ما يضغط المايك)
                     if vm.isRecording {
-                        DalSoundBars()
+                        DalSoundBars(level: vm.soundLevel)
                             .accessibilityHidden(true)
                             .position(x: w * 0.50, y: h * 0.81)
                     }

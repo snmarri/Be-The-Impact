@@ -35,26 +35,45 @@ struct DalLetterSign: View {
 struct ItemStrip: View {
     var vm: DalLessonViewModel
 
+    // الإنجاز الجديد يبقى ظل لين يوصل الإنجاز الطاير
+    @State private var newRevealed = false
+
+    private var newIndex: Int? { vm.step == .reward ? vm.itemIndex : nil }
+
+    private func shows(_ i: Int) -> Bool {
+        vm.hasStar(i) && (i != newIndex || newRevealed)
+    }
+
     var body: some View {
         HStack(spacing: 18) {
             ForEach(Array(vm.items.enumerated()), id: \.offset) { i, item in
                 ZStack {
                     RoundedRectangle(cornerRadius: 14).fill(Color.dalCream)
+                    if vm.step == .reward && i == vm.itemIndex {
+                        NewItemPulse(cornerRadius: 14)
+                            .padding(4)
+                    }
                     RoundedRectangle(cornerRadius: 14)
                         .stroke(vm.isCurrent(i) ? Color.yellow : Color.dalBrown, lineWidth: 4)
 
-                    Image(vm.hasStar(i) ? item.doneImage : item.shadowImage)
+                    Image(shows(i) ? item.doneImage : item.shadowImage)
                         .resizable().scaledToFit().padding(10)
                 }
                 .frame(width: 76, height: 76)
                 .overlay(alignment: .topTrailing) {
-                    if vm.hasStar(i) {
+                    if shows(i) {
                         Image(systemName: "star.fill")
                             .foregroundStyle(.yellow)
                             .offset(x: 8, y: -8)
                     }
                 }
             }
+        }
+        .task(id: newIndex) {
+            newRevealed = false
+            guard newIndex != nil else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation(.easeOut(duration: 0.2)) { newRevealed = true }
         }
     }
 }
@@ -145,24 +164,22 @@ struct PulseHalo: View {
 
 // أعمدة الصوت
 struct DalSoundBars: View {
-    @State private var on = false
+    /// قوة صوت الطفل: 0 ساكت ← 1 عالي
+    var level: Double = 0
+
+    // العمود اللي بالنص أطول، واللي على الأطراف أقصر
+    private let shape: [CGFloat] = [0.5, 0.8, 1.0, 0.8, 0.5]
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 6) {
             ForEach(0..<5, id: \.self) { i in
                 Capsule()
                     .fill(i % 2 == 0 ? Color.white : Color.yellow)
-                    .frame(width: 10,
-                           height: on ? CGFloat(18 + (i % 3) * 14) : CGFloat(44 - (i % 3) * 8))
-                    .animation(
-                        .easeInOut(duration: 0.45)
-                            .repeatForever(autoreverses: true)
-                            .delay(Double(i) * 0.08),
-                        value: on
-                    )
+                    .frame(width: 10, height: 8 + 40 * shape[i] * CGFloat(level))
             }
         }
-        .onAppear { on = true }
+        .frame(height: 48, alignment: .bottom)
+        .animation(.easeOut(duration: 0.1), value: level)
     }
 }
 
@@ -184,5 +201,29 @@ struct BigStars: View {
         .opacity(on ? 1 : 0)
         .animation(.spring(response: 0.5, dampingFraction: 0.55), value: on)
         .onAppear { on = true }
+    }
+}
+
+// يد التعليم: تتحرك وتأشر على الزر اللي لازم الطفل يضغطه
+struct TutorialHand: View {
+    enum Direction { case up, down }
+
+    var pointing: Direction
+    var size: CGFloat
+
+    var body: some View {
+        Image(systemName: pointing == .down ? "hand.point.down.fill" : "hand.point.up.fill")
+            .font(.system(size: size))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
+            .phaseAnimator([false, true]) { hand, pressing in
+                hand
+                    .offset(y: pressing ? (pointing == .down ? 14 : -14) : 0)
+                    .scaleEffect(pressing ? 0.92 : 1)
+            } animation: { _ in
+                .easeInOut(duration: 0.55)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct MapView: View {
-    @AppStorage("done") private var done = 0   // كم مرحلة خلصت
+    // كم مرحلة خلصت. يبدأ من الصفر كل ما انفتح التطبيق
+    @State private var done = 0
     @Environment(ProgressStore.self) private var store: ProgressStore?
     @State private var playing: Int? = nil
     @State private var catX = 0.737
@@ -9,8 +10,8 @@ struct MapView: View {
     @State private var showSplash = true
     
     let letters = ["د", "م", "ش"]
-    let images = ["bear 1", "MapGoat", "Lion"]
-    let shadows = ["bear 1", "GoatShadow", "LionShadow"]
+    let images = ["Bear 1", "MapGoat", "Lion"]
+    let shadows = ["Bear 1", "GoatShadow", "LionShadow"]
     let places = [0.857, 0.51, 0.174]
     let catPlaces = [0.737, 0.66, 0.35, 0.31]
 

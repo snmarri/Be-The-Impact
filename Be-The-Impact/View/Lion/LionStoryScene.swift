@@ -30,6 +30,9 @@ struct LionStoryScene: View {
 
             Image(cubPose)
                 .resizable().scaledToFit()
+                .alive(sad: cubPose == "cub_sad" && viewModel.step == .find,
+                       active: !viewModel.isFocusStep)
+                .happyHop(trigger: viewModel.earnedCount)
                 .accessibilityLabel(viewModel.step == .got ? "الشبل فرحان" : "الشبل")
                 .place(x: 811, y: 555, width: 248, height: 327)
 
@@ -39,8 +42,18 @@ struct LionStoryScene: View {
         }
     }
 
+    // يراعات تطير حول الشجرة
+    private let fireflies: [CGPoint] = [
+        CGPoint(x: 360, y: 300), CGPoint(x: 720, y: 260), CGPoint(x: 300, y: 520),
+        CGPoint(x: 760, y: 480), CGPoint(x: 540, y: 200), CGPoint(x: 640, y: 600),
+        CGPoint(x: 420, y: 640), CGPoint(x: 250, y: 400)
+    ]
+
     var backdrop: some View {
         ZStack(alignment: .topLeading) {
+            Twinkles(spots: fireflies, color: Color(red: 1, green: 0.93, blue: 0.55),
+                     size: 9, drift: 12)
+
             Image(viewModel.isEarned(0) ? "tree_lit" : "tree_dark")
                 .resizable().scaledToFit()
                 .id(viewModel.isEarned(0))

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "oar_shadow.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

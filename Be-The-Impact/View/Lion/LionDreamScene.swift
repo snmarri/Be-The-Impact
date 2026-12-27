@@ -11,11 +11,14 @@ struct LionDreamScene: View {
 
             Image("cub_sad")
                 .resizable().scaledToFit()
+                .alive(sad: true)
                 .place(x: 820, y: 560, width: 230, height: 322)
                 .accessibilityLabel("الشبل حزين")
 
             Image("cat_point")
                 .resizable().scaledToFit()
+                .alive()
+                .catTilt()
                 .place(x: 40, y: 600, width: 250, height: 359)
                 .accessibilityLabel("القطة تأشر")
 

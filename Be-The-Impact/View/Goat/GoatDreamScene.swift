@@ -5,22 +5,28 @@ import SwiftUI
 struct GoatDreamScene: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // أصحابها يلعبون بعيد، والقفل على الطريق
+            Twinkles(spots: GoatStoryScene.waterSparkles)
+
+            // أصحابها يلعبون على الجزيرة بالجهة الثانية من القناة
             Image("friends_play")
                 .resizable().scaledToFit()
                 .place(x: 531, y: 484, width: 175, height: 143)
                 .accessibilityHidden(true)
 
+            // العمود مع القفل موجود من البداية
             GoatLock()
                 .place(x: 557, y: 684, width: 97, height: 106)
 
             Image("goat_sad")
                 .resizable().scaledToFit()
+                .alive(sad: true)
                 .place(x: 860, y: 540, width: 260, height: 350)
                 .accessibilityLabel("العنزة حزينة")
 
             Image("cat_point")
                 .resizable().scaledToFit()
+                .alive()
+                .catTilt()
                 .place(x: 40, y: 600, width: 250, height: 359)
                 .accessibilityLabel("القطة تأشر")
 

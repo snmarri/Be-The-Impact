@@ -79,6 +79,8 @@ struct WorldView<Dream: View, Story: View>: View {
             if viewModel.step == .find || isFocusStep {
                 Image("cat_listen")
                     .resizable().scaledToFit()
+                    .alive(active: viewModel.step == .find)
+                    .catTilt(active: viewModel.step == .find)
                     .place(x: 40, y: 600, width: 250, height: 359)
                     .accessibilityHidden(true)
                     .transition(.identity)
@@ -103,16 +105,16 @@ struct WorldView<Dream: View, Story: View>: View {
             } else {
                 topBar
                 mapButton
-                if !viewModel.worldFinished {
-                    nextButton
-                }
+                nextButton
                 if viewModel.step == .got {
                     Confetti()
                         .place(x: 65, y: 560, width: 200, height: 200)
-                }
-                if viewModel.worldFinished {
-                    finishedBadge
-                        .transition(.scale.combined(with: .opacity))
+
+                    // الإنجاز يطير لإطاره بالحبل
+                    FlyingReward(imageName: viewModel.currentItem.imageName,
+                                 from: CGPoint(x: 688, y: 480),
+                                 to: CGPoint(x: 520 + 168 * CGFloat(viewModel.itemIndex),
+                                             y: viewModel.itemIndex == 1 ? 144 : 128))
                 }
             }
         }
@@ -121,7 +123,8 @@ struct WorldView<Dream: View, Story: View>: View {
 
     var topBar: some View {
         ZStack(alignment: .topLeading) {
-            RewardRope(items: viewModel.items, earnedCount: viewModel.earnedCount)
+            RewardRope(items: viewModel.items, earnedCount: viewModel.earnedCount,
+                       newItemIndex: viewModel.step == .got ? viewModel.earnedCount - 1 : nil)
                 .place(x: 428, y: 40, width: 520, height: 160)
 
             // نفس مكان لوحة الحرف في عالم الدب
@@ -136,6 +139,10 @@ struct WorldView<Dream: View, Story: View>: View {
         Button {
             withAnimation(.easeInOut(duration: 0.6)) {
                 viewModel.nextTapped()
+            }
+            // بعد آخر إنجاز: نفس زر التالي يرجع الطفل للخريطة
+            if viewModel.worldFinished {
+                onFinish()
             }
         } label: {
             Image(systemName: "arrow.right")
@@ -205,7 +212,7 @@ struct WorldView<Dream: View, Story: View>: View {
 
                 // الأعمدة تطلع بس وقت الطفل يتكلم (بعد ما يضغط المايك)
                 if viewModel.isRecording {
-                    DalSoundBars()
+                    DalSoundBars(level: viewModel.soundLevel)
                         .scaleEffect(1.24)
                         .accessibilityHidden(true)
                         .place(x: 638, y: 806, width: 100, height: 60)
@@ -231,7 +238,7 @@ struct WorldView<Dream: View, Story: View>: View {
             Circle().fill(.white)
                 .place(x: 892, y: 518, width: 16, height: 16)
 
-            Image(viewModel.currentItem.imageName)
+            Image(viewModel.currentItem.bubbleImageName)
                 .resizable().scaledToFit()
                 .place(x: 906, y: 304, width: 128, height: 128)
         }
@@ -249,6 +256,7 @@ struct WorldView<Dream: View, Story: View>: View {
     var cheeringCat: some View {
         Image("cat_cheer")
             .resizable().scaledToFit()
+            .alive()
             .keyframeAnimator(initialValue: 0.0, trigger: catJumps) { cat, height in
                 cat.offset(y: height)
             } keyframes: { _ in
@@ -265,19 +273,6 @@ struct WorldView<Dream: View, Story: View>: View {
             .accessibilityLabel("القطة فرحانة")
             .place(x: 30, y: 571, width: 270, height: 388)
             .transition(.identity)
-    }
-
-    var finishedBadge: some View {
-        Button(action: onFinish) {
-            Text("🎉")
-                .font(.system(size: 140))
-                .frame(width: 260, height: 260)
-                .background(Circle().fill(worldCream))
-                .overlay(Circle().stroke(worldBrown, lineWidth: 8))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("خلصت العالم، ارجع للخريطة")
-        .place(x: 1100, y: 740, width: 260, height: 260)
     }
 
     var mapButton: some View {

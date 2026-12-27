@@ -28,6 +28,7 @@ final class DalLessonViewModel {
     var step: DalStep = .intro
     var itemIndex = 0
     var isRecording = false
+    var soundLevel: Double = 0
     var failedTries = 0
 
     // ترجع للخريطة الرئيسية
@@ -39,6 +40,9 @@ final class DalLessonViewModel {
     private let checker = SpeechChecker()
 
     var currentItem: DalItem { items[itemIndex] }
+
+    /// يد التعليم تطلع بس في أول إنجازين، عشان الطفل يعرف وين يضغط
+    var showsTutorial: Bool { itemIndex < 2 }
 
     func hasStar(_ i: Int) -> Bool {
         switch step {
@@ -78,7 +82,11 @@ final class DalLessonViewModel {
         isRecording = true
         defer { isRecording = false }
 
-        guard let url = await recorder.record() else {
+        defer { soundLevel = 0 }
+
+        guard let url = await recorder.record(onLevel: { [weak self] level in
+            self?.soundLevel = level
+        }) else {
             finishRecording()
             return
         }

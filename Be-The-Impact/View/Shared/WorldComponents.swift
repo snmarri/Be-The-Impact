@@ -48,6 +48,10 @@ struct LetterSign: View {
 struct RewardRope: View {
     let items: [WorldItem]
     let earnedCount: Int
+    var newItemIndex: Int? = nil   // الإطار اللي يومض أخضر (الإنجاز الجديد)
+
+    // الإنجاز الجديد يبقى ظل لين يوصل الإنجاز الطاير
+    @State private var newRevealed = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -60,26 +64,41 @@ struct RewardRope: View {
 
             HStack(spacing: 60) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    rewardFrame(item: item, earned: index < earnedCount)
+                    rewardFrame(item: item,
+                                earned: index < earnedCount && (index != newItemIndex || newRevealed),
+                                isNew: index == newItemIndex)
                         .offset(y: index == 1 ? 16 : 0)
                 }
             }
             .padding(.top, 34)
         }
         .frame(width: 520, height: 160)
+        .task(id: newItemIndex) {
+            newRevealed = false
+            guard newItemIndex != nil else { return }
+            // الإنجاز الطاير يوصل بعد 1.2 ثانية
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation(.easeOut(duration: 0.2)) { newRevealed = true }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("جمعت \(earnedCount) من \(items.count)")
     }
 
-    func rewardFrame(item: WorldItem, earned: Bool) -> some View {
+    func rewardFrame(item: WorldItem, earned: Bool, isNew: Bool) -> some View {
         ZStack(alignment: .topTrailing) {
             RoundedRectangle(cornerRadius: 20)
                 .fill(worldCream)
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(worldBrown, lineWidth: 5))
+            if isNew {
+                NewItemPulse(cornerRadius: 20)
+                    .padding(5)
+            }
             Image(earned ? item.imageName : item.shadowImageName)
                 .resizable()
                 .scaledToFit()
                 .padding(14)
+                // يخلي الصورة بنص الإطار (الصور العريضة مثل القارب كانت تطلع فوق)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             if earned {
                 Image(systemName: "star.fill")
                     .font(.system(size: 26))
@@ -155,5 +174,145 @@ struct Confetti: View {
                 burst = true
             }
         }
+    }
+}
+
+// وميض أخضر داخل إطار الإنجاز الجديد
+struct NewItemPulse: View {
+    var cornerRadius: CGFloat
+    @State private var pulses = 0
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(Color(red: 0.40, green: 0.78, blue: 0.40))
+            // يومض ٣ مرات وبعدين يختفي
+            .keyframeAnimator(initialValue: 0.0, trigger: pulses) { glow, amount in
+                glow.opacity(amount)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    CubicKeyframe(0.55, duration: 0.35)
+                    CubicKeyframe(0, duration: 0.35)
+                    CubicKeyframe(0.55, duration: 0.35)
+                    CubicKeyframe(0, duration: 0.35)
+                    CubicKeyframe(0.55, duration: 0.35)
+                    CubicKeyframe(0, duration: 0.35)
+                }
+            }
+            .onAppear {
+                // يستنى لين يوصل الإنجاز الطاير للحبل، وبعدين يومض
+                Task {
+                    try? await Task.sleep(for: .seconds(1.2))
+                    pulses += 1
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - حركات تخلي العالم حي
+
+extension View {
+    /// الشخصية "تتنفس" (تكبر وتصغر شوي). لو حزينة تتمايل يمين ويسار
+    /// active: false = ما تتحرك (مثلاً وقت شاشة السماع والمايك)
+    func alive(sad: Bool = false, active: Bool = true) -> some View {
+        phaseAnimator([false, true]) { view, phase in
+            view
+                .scaleEffect(active && phase ? 1.02 : 1, anchor: .bottom)
+                .rotationEffect(.degrees(active && sad ? (phase ? 2 : -2) : 0), anchor: .bottom)
+        } animation: { _ in
+            .easeInOut(duration: 1.8)
+        }
+    }
+
+    /// القطة كل كم ثانية تميل راسها
+    func catTilt(active: Bool = true) -> some View {
+        phaseAnimator([0, 1, 2, 3]) { view, phase in
+            view.rotationEffect(.degrees(active && phase == 3 ? 6 : 0), anchor: .bottom)
+        } animation: { phase in
+            phase == 3 || phase == 0 ? .easeInOut(duration: 0.4) : .easeInOut(duration: 1.2)
+        }
+    }
+
+    /// قفزة فرح صغيرة كل ما تغيّر trigger (يعني كل ما كسب الطفل إنجاز)
+    func happyHop<T: Equatable>(trigger: T) -> some View {
+        keyframeAnimator(initialValue: 0.0, trigger: trigger) { view, height in
+            view.offset(y: height)
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(-30, duration: 0.2)
+                CubicKeyframe(0, duration: 0.2)
+                CubicKeyframe(-16, duration: 0.15)
+                CubicKeyframe(0, duration: 0.15)
+            }
+        }
+    }
+
+    /// القارب يتمايل فوق الماي
+    func bobbing() -> some View {
+        phaseAnimator([false, true]) { view, up in
+            view
+                .offset(y: up ? -5 : 3)
+                .rotationEffect(.degrees(up ? 1.5 : -1.5))
+        } animation: { _ in
+            .easeInOut(duration: 1.6)
+        }
+    }
+}
+
+// الإنجاز يطير من نص الشاشة لإطاره بالحبل
+struct FlyingReward: View {
+    let imageName: String
+    let from: CGPoint
+    let to: CGPoint
+    var startSize: CGFloat = 200
+    var endSize: CGFloat = 80
+
+    @State private var landed = false
+    @State private var gone = false
+
+    var body: some View {
+        Image(imageName)
+            .resizable().scaledToFit()
+            .frame(width: landed ? endSize : startSize, height: landed ? endSize : startSize)
+            .position(landed ? to : from)
+            .opacity(gone ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .task {
+                try? await Task.sleep(for: .seconds(0.3))
+                withAnimation(.easeInOut(duration: 0.9)) { landed = true }
+                try? await Task.sleep(for: .seconds(0.9))
+                withAnimation(.easeOut(duration: 0.25)) { gone = true }
+            }
+    }
+}
+
+// نقاط تلمع: لمعة الماي، أو يراعات بالغابة (drift = تتحرك شوي)
+struct Twinkles: View {
+    let spots: [CGPoint]
+    var color: Color = .white
+    var size: CGFloat = 10
+    var drift: CGFloat = 0
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(spots.indices, id: \.self) { index in
+                Circle()
+                    .fill(color)
+                    .frame(width: size, height: size)
+                    .shadow(color: color, radius: size)
+                    .phaseAnimator([false, true]) { dot, on in
+                        dot
+                            .opacity(on ? 1 : 0.1)
+                            .offset(x: on ? drift : -drift, y: on ? -drift : drift)
+                    } animation: { _ in
+                        .easeInOut(duration: 1.2 + Double(index % 4) * 0.4)
+                    }
+                    .position(spots[index])
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
