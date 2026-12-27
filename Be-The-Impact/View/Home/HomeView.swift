@@ -1,5 +1,5 @@
 //
-//  HomeView..swift
+//  HomeView.swift
 //  Be-The-Impact
 //
 //  Created by SAFIA  on 14/07/1448 AH.
@@ -8,10 +8,10 @@ import SwiftUI
 
 struct HomeView: View {
     var body: some View {
-        Text("Home")
+        MapView()
     }
 }
 
-#Preview {
+#Preview(traits: .landscapeLeft) {
     HomeView()
 }

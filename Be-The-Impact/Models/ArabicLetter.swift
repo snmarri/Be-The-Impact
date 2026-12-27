@@ -14,6 +14,15 @@ enum ArabicLetter: String, CaseIterable, Codable {
     // اللي تنطقه الشخصية (بالفتحة عشان ما ينقرا اسم الحرف)
     var spokenText: String { rawValue + "َ" }
 
+    // اسم الحرف في المودل (نفس أسماء مجلدات الداتا)
+    var modelLabel: String {
+        switch self {
+        case .dal: return "dal"
+        case .meem: return "meem"
+        case .sheen: return "sheen"
+        }
+    }
+
     // العالم اللي بعده
     var next: ArabicLetter? {
         switch self {

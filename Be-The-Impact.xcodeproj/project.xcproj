@@ -11,26 +11,8 @@
     ],
   },
   "files": [
+    { "kind": "folder", "path": "Be-The-Impact", "target-membership": [ "Be-The-Impact" ] },
     {
-      "kind": "folder",
-      "path": "Be-The-Impact",
-      "target-membership": [
-        "Be-The-Impact",
-      ],
-      "membership-exceptions": [
-        {
-          "target": "Be-The-Impact",
-          "exclusions": [
-            "ViewModels/HomeViewModel.swift",
-          ],
-        }, {
-          "build-phase": "Be-The-Impact/resources",
-          "inclusions": [
-            "ViewModels/HomeViewModel.swift",
-          ],
-        },
-      ],
-    }, {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -59,6 +41,7 @@
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_KEY_NSMicrophoneUsageDescription": "نحتاج المايك عشان نسمع الطفل وهو ينطق الحرف",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]": "YES",
