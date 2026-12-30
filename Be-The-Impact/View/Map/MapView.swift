@@ -8,10 +8,13 @@ struct MapView: View {
     @State private var catX = 0.737
     @State private var walking = false
     @State private var showSplash = true
+    @State private var showLobby = true     // الشاشة الرئيسية: القصص أو أصوات حولنا
+    @State private var showSounds = false   // لعبة أصوات حولنا
+    @State private var showCelebration = false  // احتفال الحيوانات بعد آخر عالم
     
     let letters = ["د", "م", "ش"]
-    let images = ["Bear 1", "MapGoat", "Lion"]
-    let shadows = ["Bear 1", "GoatShadow", "LionShadow"]
+    let images = ["bear", "MapGoat", "Lion"]
+    let shadows = ["bear", "GoatShadow", "LionShadow"]
     let places = [0.857, 0.51, 0.174]
     let catPlaces = [0.737, 0.66, 0.35, 0.31]
 
@@ -27,6 +30,16 @@ struct MapView: View {
                     try? await Task.sleep(for: .seconds(2))
                     showSplash = false
                 }
+        } else if showCelebration {
+            CelebrationView(onDone: {
+                showCelebration = false
+                showLobby = true
+            })
+        } else if showSounds {
+            SoundCardsView(onExit: { showSounds = false })
+        } else if showLobby {
+            LobbyView(onStories: { showLobby = false },
+                      onSounds: { showSounds = true })
         } else if let level = playing {
             world(level)
         } else {
@@ -55,6 +68,10 @@ struct MapView: View {
         if level == done {
             done += 1
             walking = true
+            // توه خلص آخر عالم: كل الحيوانات يحتفلون
+            if done == 3 {
+                showCelebration = true
+            }
         }
         store?.completeWorld(ArabicLetter.allCases[level])
         playing = nil
@@ -89,6 +106,10 @@ struct MapView: View {
                     .resizable().scaledToFit()
                     .frame(height: h * 0.26)
                     .position(x: w * catX, y: h * 0.65)
+
+                // يرجع للشاشة الرئيسية
+                HomeButton { showLobby = true }
+                    .position(x: w * 0.06, y: h * 0.09)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -137,11 +158,8 @@ struct MapView: View {
                     Image(systemName: "lock")
                         .font(.system(size: w * 0.032, weight: .bold))
                         .foregroundStyle(.white)
-                } else {
-                    Text(letters[i])
-                        .font(.system(size: w * 0.042, weight: .bold))
-                        .foregroundStyle(Color(red: 0.23, green: 0.16, blue: 0.1))
                 }
+                // (بدون حرف ولا رمز: صور الحيوانات فوق تكفي)
 
                 if i < done {
                     Image(systemName: "star.fill")

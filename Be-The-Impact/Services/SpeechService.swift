@@ -1,9 +1,12 @@
 import Foundation
 import AVFoundation
 
-// الشخصية تنطق الحرف (بالفتحة عشان ما ينقرا اسم الحرف)
+// الشخصية تنطق الصوت الممدود (مممم، آآآ، شششش)
+// لو فيه ملف صوت مسجل في المشروع (sound_bear / sound_goat / sound_lion) نشغله،
+// ولو ما فيه، الجهاز يقرأ الصوت بالقراءة الآلية مؤقتاً
 final class SpeechService {
     private let synthesizer = AVSpeechSynthesizer()
+    private var player: AVAudioPlayer?
 
     func speak(_ letter: ArabicLetter) {
         #if os(iOS)
@@ -12,7 +15,20 @@ final class SpeechService {
         #endif
 
         synthesizer.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: letter.spokenText)
+        player?.stop()
+
+        // 1) الصوت المسجل
+        for ext in ["m4a", "mp3", "wav"] {
+            if let url = Bundle.main.url(forResource: letter.soundFile, withExtension: ext),
+               let sound = try? AVAudioPlayer(contentsOf: url) {
+                player = sound
+                sound.play()
+                return
+            }
+        }
+
+        // 2) القراءة الآلية (مؤقتاً لين نسجل الأصوات)
+        let utterance = AVSpeechUtterance(string: letter.stretchedText)
         utterance.voice = AVSpeechSynthesisVoice(language: "ar-SA")
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.45
         synthesizer.speak(utterance)

@@ -21,15 +21,15 @@ extension World {
         ]
     )
 
-    // ⚠️ غيروا أسماء الصور حسب اللي في Assets
+    // عالم الدب له شاشاته الخاصة (DalLessonView)، وهذي بياناته للمرجع
     static let bear = World(
         letter: .dal,
-        background: "bear_background",
+        background: "Bear background",
         character: "bear",
         items: [
-            WorldItem(imageName: "bucket"),
-            WorldItem(imageName: "notebook"),
-            WorldItem(imageName: "bike")
+            WorldItem(imageName: "wheel"),
+            WorldItem(imageName: "seat"),
+            WorldItem(imageName: "basket")
         ]
     )
 

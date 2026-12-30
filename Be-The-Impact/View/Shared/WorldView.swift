@@ -127,9 +127,6 @@ struct WorldView<Dream: View, Story: View>: View {
                        newItemIndex: viewModel.step == .got ? viewModel.earnedCount - 1 : nil)
                 .place(x: 428, y: 40, width: 520, height: 160)
 
-            // نفس مكان لوحة الحرف في عالم الدب
-            LetterSign(letter: viewModel.world.letter)
-                .place(x: 1156, y: 81, width: 220, height: 190)
         }
     }
 
@@ -186,15 +183,19 @@ struct WorldView<Dream: View, Story: View>: View {
                 .opacity(0.7)
                 .place(x: 428, y: 40, width: 520, height: 160)
 
-            LetterSign(letter: viewModel.world.letter)
-                .scaleEffect(1.25)
-                .place(x: 578, y: 230, width: 220, height: 190)
+            // خط الصوت تحت المايك بس: يمتلي وقت الطفل يمد الصوت (يعرف إن الصوت طويل)
+            if !isListening {
+                SoundTrailView(color: viewModel.world.letter.soundColor,
+                               progress: viewModel.isRecording ? viewModel.holdProgress : 0,
+                               showsEmpty: true)
+                    .place(x: 438, y: 905, width: 500, height: 28)
+            }
 
             if isListening {
                 bigButton(symbol: "speaker.wave.2.fill", color: color) {
                     Task { await viewModel.speakerTapped() }
                 }
-                .accessibilityLabel("اسمع الحرف")
+                .accessibilityLabel("اسمع الصوت")
                 .place(x: 564, y: 485, width: 248, height: 248)
 
                 Image(systemName: "wave.3.right")
@@ -207,17 +208,9 @@ struct WorldView<Dream: View, Story: View>: View {
                     Task { await viewModel.micTapped() }
                 }
                 .disabled(viewModel.isRecording)
-                .accessibilityLabel(viewModel.isRecording ? "أسمعك الحين" : "قل الحرف")
+                .accessibilityLabel(viewModel.isRecording ? "أسمعك الحين" : "مد الصوت")
                 .place(x: 564, y: 485, width: 248, height: 248)
 
-                // الأعمدة تطلع بس وقت الطفل يتكلم (بعد ما يضغط المايك)
-                if viewModel.isRecording {
-                    DalSoundBars(level: viewModel.soundLevel)
-                        .scaleEffect(1.24)
-                        .accessibilityHidden(true)
-                        .place(x: 638, y: 806, width: 100, height: 60)
-                        .transition(.opacity)
-                }
             }
         }
         .animation(.easeInOut(duration: 0.5), value: viewModel.step)

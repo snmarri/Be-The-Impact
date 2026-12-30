@@ -9,28 +9,6 @@ extension Color {
     static let dalTeal  = Color(red: 0.29, green: 0.62, blue: 0.56)
 }
 
-// لوحة الحرف
-struct DalLetterSign: View {
-    var size: CGFloat
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.14).fill(Color.dalBrown)
-            RoundedRectangle(cornerRadius: size * 0.10)
-                .fill(Color.dalCream)
-                .padding(size * 0.05)
-            Capsule().fill(Color.dalCoral)
-                .frame(width: size * 0.22, height: size * 0.05)
-                .rotationEffect(.degrees(-12))
-                .offset(y: -size * 0.30)
-            Text("د")
-                .font(.system(size: size * 0.55, weight: .bold))
-                .foregroundStyle(Color.dalDark)
-                .offset(y: size * 0.05)
-        }
-        .frame(width: size, height: size)
-    }
-}
-
 // شريط الأغراض الثلاثة فوق
 struct ItemStrip: View {
     var vm: DalLessonViewModel
@@ -162,27 +140,6 @@ struct PulseHalo: View {
     }
 }
 
-// أعمدة الصوت
-struct DalSoundBars: View {
-    /// قوة صوت الطفل: 0 ساكت ← 1 عالي
-    var level: Double = 0
-
-    // العمود اللي بالنص أطول، واللي على الأطراف أقصر
-    private let shape: [CGFloat] = [0.5, 0.8, 1.0, 0.8, 0.5]
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 6) {
-            ForEach(0..<5, id: \.self) { i in
-                Capsule()
-                    .fill(i % 2 == 0 ? Color.white : Color.yellow)
-                    .frame(width: 10, height: 8 + 40 * shape[i] * CGFloat(level))
-            }
-        }
-        .frame(height: 48, alignment: .bottom)
-        .animation(.easeOut(duration: 0.1), value: level)
-    }
-}
-
 // ثلاث نجوم كبيرة تحت الشريط
 struct BigStars: View {
     var size: CGFloat
@@ -222,6 +179,66 @@ struct TutorialHand: View {
                     .scaleEffect(pressing ? 0.92 : 1)
             } animation: { _ in
                 .easeInOut(duration: 0.55)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+// لمعة صغيرة على قطعة السيكل اللي ركبت للتو
+struct PartSparkle: View {
+    var size: CGFloat
+    @State private var on = false
+
+    private let sizes: [CGFloat] = [0.28, 0.20, 0.24]
+    private let xs: [CGFloat] = [-0.50, 0.40, 0.45]
+    private let ys: [CGFloat] = [-0.40, -0.50, 0.30]
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color(red: 1, green: 0.95, blue: 0.69))
+                .frame(width: size, height: size)
+                .blur(radius: size * 0.15)
+                .opacity(on ? 0 : 0.8)
+            ForEach(0..<3, id: \.self) { i in
+                Image(systemName: "sparkle")
+                    .font(.system(size: size * sizes[i]))
+                    .foregroundStyle(.yellow)
+                    .shadow(color: .orange.opacity(0.5), radius: 2)
+                    .offset(x: size * xs[i], y: size * ys[i])
+                    .scaleEffect(on ? 1.2 : 0.4)
+                    .opacity(on ? 0 : 1)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .task {
+            try? await Task.sleep(for: .seconds(0.3))
+            withAnimation(.easeOut(duration: 1.4).repeatCount(2, autoreverses: false)) {
+                on = true
+            }
+        }
+    }
+}
+
+// ظل القطعة الناقصة على السيكل (باهت)، والقطعة اللي ندور عليها تنبض
+struct MissingPart: View {
+    var imageName: String
+    var width: CGFloat
+    var pulsing: Bool
+
+    var body: some View {
+        Image(imageName)
+            .resizable().scaledToFit()
+            .frame(width: width)
+            .opacity(0.35)
+            .phaseAnimator([false, true]) { part, on in
+                part
+                    .scaleEffect(pulsing && on ? 1.08 : 1)
+                    .opacity(pulsing && on ? 0.6 : 1)
+            } animation: { _ in
+                .easeInOut(duration: 0.8)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)

@@ -9,7 +9,7 @@ struct DalActionView: View {
             let h = geo.size.height
 
             ZStack {
-                Image("bear_home_soft")
+                Image("Bear background")
                     .resizable().scaledToFill()
                     .frame(width: w, height: h).clipped()
                     .scaleEffect(1.06)
@@ -23,24 +23,34 @@ struct DalActionView: View {
                     .frame(height: h * 0.35)
                     .position(x: w * 0.26, y: h * 0.69)
 
-                Image("bear_worried")
+                // السيكل باهت ومغبش ورا
+                Image(vm.bikeImage)
+                    .resizable().scaledToFit()
+                    .frame(height: h * 0.304)
+                    .blur(radius: 6)
+                    .opacity(0.45)
+                    .position(x: w * 0.727, y: h * 0.695)
+
+                Image("bear_sad")
                     .resizable().scaledToFit()
                     .frame(height: h * 0.37)
                     .opacity(0.55)
-                    .position(x: w * 0.50, y: h * 0.64)
+                    .position(x: w * 0.465, y: h * 0.64)
 
-                ItemStrip(vm: vm)
-                    .opacity(0.7)
-                    .position(x: w * 0.50, y: h * 0.11)
-
-                DalLetterSign(size: h * 0.24)
-                    .position(x: w * 0.50, y: h * 0.265)
+                // خط الصوت تحت المايك بس: يمتلي وقت الطفل يمد الصوت (يعرف إن الصوت طويل)
+                if vm.step == .record {
+                    SoundTrailView(color: ArabicLetter.dal.soundColor,
+                                   progress: vm.isRecording ? vm.holdProgress : 0,
+                                   showsEmpty: true)
+                        .frame(width: w * 0.363, height: h * 0.027)
+                        .position(x: w * 0.50, y: h * 0.89)
+                }
 
                 if vm.step == .listen {
                     bigButton(color: .dalTeal, icon: "speaker.wave.2.fill", size: h * 0.15) {
                         Task { await vm.listenTapped() }
                     }
-                    .accessibilityLabel("اسمع الحرف")
+                    .accessibilityLabel("اسمع الصوت")
                     .position(x: w * 0.50, y: h * 0.59)
 
                     // أول إنجازين: يد تأشر على السماعة
@@ -58,7 +68,7 @@ struct DalActionView: View {
                         Task { await vm.recordAndCheck() }
                     }
                     .disabled(vm.isRecording)
-                    .accessibilityLabel(vm.isRecording ? "أسمعك الحين" : "قل الحرف")
+                    .accessibilityLabel(vm.isRecording ? "أسمعك الحين" : "مد الصوت")
                     .position(x: w * 0.50, y: h * 0.59)
 
                     // أول إنجازين: يد تأشر على المايك (تختفي وقت الطفل يتكلم)
@@ -67,12 +77,6 @@ struct DalActionView: View {
                             .position(x: w * 0.50, y: h * 0.75)
                     }
 
-                    // الأعمدة تطلع بس وقت الطفل يتكلم (بعد ما يضغط المايك)
-                    if vm.isRecording {
-                        DalSoundBars(level: vm.soundLevel)
-                            .accessibilityHidden(true)
-                            .position(x: w * 0.50, y: h * 0.81)
-                    }
                 }
             }
             .frame(width: w, height: h)

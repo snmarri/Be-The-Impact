@@ -4,6 +4,7 @@ struct DalRoomView: View {
     var vm: DalLessonViewModel
     @State private var catJumps = 0
     @State private var ridingAway = false   // الدب يروح بالسيكل لعند جدته
+    @State private var onBike = false       // الدب ركب السيكل (آخر شاشة قبل جدته)
 
     private var catImage: String {
         switch vm.step {
@@ -14,7 +15,24 @@ struct DalRoomView: View {
     }
 
     private var bearImage: String {
-        vm.step == .reward ? vm.currentItem.rewardBear : "bear_worried"
+        if onBike { return "bear_bike" }
+        return vm.step == .reward ? vm.currentItem.rewardBear : "bear_sad"
+    }
+
+    /// مكان القطعة رقم i على السيكل
+    private func partPoint(_ i: Int, w: CGFloat, h: CGFloat) -> CGPoint {
+        let bikeH = h * 0.304
+        let bikeW = bikeH * 1152 / 862
+        let left = w * 0.727 - bikeW / 2
+        let top = h * 0.695 - bikeH / 2
+        let p = vm.partPositions[i]
+        return CGPoint(x: left + bikeW * p.x, y: top + bikeH * p.y)
+    }
+
+    /// عرض ظل القطعة على السيكل (العجلة أكبر من الكرسي والسلة)
+    private func partWidth(_ i: Int, h: CGFloat) -> CGFloat {
+        let bikeW = h * 0.304 * 1152 / 862
+        return bikeW * [0.37, 0.21, 0.20][i]
     }
 
     var body: some View {
@@ -23,7 +41,7 @@ struct DalRoomView: View {
             let h = geo.size.height
 
             ZStack {
-                Image("bear_home_soft")
+                Image("Bear background")
                     .resizable().scaledToFill()
                     .frame(width: w, height: h).clipped()
 
@@ -37,10 +55,38 @@ struct DalRoomView: View {
                     } animation: { _ in
                         .easeInOut(duration: 0.5)
                     }
-                    .position(x: w * 0.20, y: h * 0.57)
+                    .position(x: w * 0.177, y: h * 0.584)
                     .allowsHitTesting(false)
 
                 FloorItems(vm: vm, w: w, h: h)
+
+                // السيكل: ينصلح قطعة قطعة (يختفي لما الدب يركبه)
+                if !onBike {
+                    Image(vm.bikeImage)
+                        .resizable().scaledToFit()
+                        .frame(height: h * 0.304)
+                        .id(vm.bikeImage)
+                        .transition(.opacity)
+                        .position(x: w * 0.727, y: h * 0.695)
+                }
+
+                // ظلال القطع الناقصة على السيكل: تبين وش ناقص
+                // (القطعة اللي ندور عليها الحين تنبض)
+                if !onBike {
+                    ForEach(vm.fixedParts..<vm.items.count, id: \.self) { i in
+                        MissingPart(imageName: vm.items[i].shadowImage,
+                                    width: partWidth(i, h: h),
+                                    pulsing: i == vm.itemIndex && vm.step != .reward)
+                            .position(partPoint(i, w: w, h: h))
+                    }
+                }
+
+                // لمعة على القطعة اللي ركبت للتو
+                if vm.step == .reward && !onBike {
+                    PartSparkle(size: h * 0.12)
+                        .id(vm.itemIndex)
+                        .position(partPoint(vm.itemIndex, w: w, h: h))
+                }
 
                 Image(catImage)
                     .resizable().scaledToFit()
@@ -71,7 +117,7 @@ struct DalRoomView: View {
                     .frame(height: h * 0.38)
                     // يهتز شوي كأنه يسوق السيكل
                     .rotationEffect(.degrees(ridingAway ? -4 : 0))
-                    .position(x: w * 0.50, y: h * 0.66)
+                    .position(x: onBike ? w * 0.727 : w * 0.465, y: h * 0.66)
                     // يطلع من يمين الشاشة
                     .offset(x: ridingAway ? w * 0.75 : 0)
 
@@ -84,7 +130,6 @@ struct DalRoomView: View {
                     .position(x: w * 0.64, y: h * 0.30)
 
                 ItemStrip(vm: vm).position(x: w * 0.50, y: h * 0.12)
-                DalLetterSign(size: h * 0.20).position(x: w * 0.90, y: h * 0.17)
                 MapButton { vm.goMap() }.position(x: w * 0.06, y: h * 0.09)
                 ArrowButton { advance() }.position(x: w * 0.92, y: h * 0.86)
 
@@ -125,10 +170,15 @@ struct DalRoomView: View {
                     .frame(width: 290, height: 198)
                     .position(x: 145, y: 99)
 
-                Image("grandma_hug")
+                // الحلم: الدب يسوق السيكل لعند جدته (يعني يحتاج السيكل)
+                Image("bear_bike")
                     .resizable().scaledToFit()
-                    .frame(height: 120)
-                    .position(x: 148, y: 102)
+                    .frame(height: 108)
+                    .position(x: 112, y: 104)
+                Image("grandma")
+                    .resizable().scaledToFit()
+                    .frame(height: 112)
+                    .position(x: 196, y: 100)
 
                 Circle().fill(.white)
                     .frame(width: 26, height: 26)
@@ -140,7 +190,7 @@ struct DalRoomView: View {
             .frame(width: 290, height: 250)
             .offset(y: 20)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("الدب يحلم يحضن جدته")
+            .accessibilityLabel("الدب يحلم يروح لجدته بالسيكل")
         } else if vm.step == .find {
             ThoughtBubble {
                 Image(vm.currentItem.image)
@@ -163,13 +213,17 @@ struct DalRoomView: View {
         }
     }
 
-    /// آخر إنجاز (السيكل): الدب يسوق لليمين، وبعدها تطلع صورته مع جدته
+    /// آخر إنجاز (السلة): الدب يركب السيكل ويروح لليمين، وبعدها تطلع صورته مع جدته
     private func rideToGrandma() {
-        guard !ridingAway else { return }   // ما نعيدها لو ضغط مرتين
-        withAnimation(.easeIn(duration: 1.6)) {
-            ridingAway = true
+        guard !onBike else { return }   // ما نعيدها لو ضغط مرتين
+        withAnimation(.easeInOut(duration: 0.3)) {
+            onBike = true
         }
         Task {
+            try? await Task.sleep(for: .seconds(0.5))
+            withAnimation(.easeIn(duration: 1.6)) {
+                ridingAway = true
+            }
             try? await Task.sleep(for: .seconds(1.7))
             vm.next()
         }

@@ -13,11 +13,15 @@ final class WorldViewModel {
     var worldFinished = false
     var isRecording = false
     var soundLevel: Double = 0
+    var holdProgress: Double = 0      // كم امتلأ خط الصوت وقت الطفل يمد الصوت (0 ← 1)
+    private var voicedTime = 0.0
     var lastHeardLetter: ArabicLetter?
 
     let listensNeeded = 1
     let triesBeforeHint = 1
     let triesBeforeMovingOn = 2
+    let holdSeconds = 1.5             // الطفل لازم يمد الصوت ثانية ونص تقريباً
+    let voiceLevel = 0.25             // أعلى من كذا = الطفل يتكلم
 
     // يتنادى لما الطفل يكسب أداة أو يخلص العالم (للحفظ)
     var onItemEarned: ((Int) -> Void)?
@@ -25,7 +29,6 @@ final class WorldViewModel {
 
     private let speech = SpeechService()
     private let recorder = AudioRecorder()
-    private let checker = SpeechChecker()
 
     init(world: World) {
         self.world = world
@@ -66,30 +69,39 @@ final class WorldViewModel {
         guard step == .listen else { return }
         speech.speak(world.letter)
         listenCount += 1
-        try? await Task.sleep(for: .seconds(1.2))
+        // الصوت ممدود، فنستنى لين يخلص قبل ما نروح للمايك
+        try? await Task.sleep(for: .seconds(2.2))
         if step == .listen && listenCount >= listensNeeded {
             step = .record
         }
     }
 
-    /// الطفل ضغط المايك: نسجل، والمودل يتحقق
+    /// الطفل ضغط المايك: نسجل، ونحسب كم ثانية مد الصوت
+    /// خط الصوت يمتلي وهو يمد، ولو مده ثانية ونص = صح
     func micTapped() async {
         guard !isRecording else { return }
         isRecording = true
+        holdProgress = 0
+        voicedTime = 0
         defer { isRecording = false }
-
         defer { soundLevel = 0 }
 
-        guard let url = await recorder.record(onLevel: { [weak self] level in
-            self?.soundLevel = level
-        }) else {
+        let url = await recorder.record(seconds: 2.5, onLevel: { [weak self] level in
+            self?.heard(level)
+        })
+        guard url != nil else {
             // ما فيه إذن مايك أو صار خطأ: ما نوقف الطفل
             recordingFinished(success: true)
             return
         }
-        let result = await checker.check(audio: url, letter: world.letter)
-        lastHeardLetter = result.heardLetter
-        recordingFinished(success: result.isCorrect)
+        recordingFinished(success: holdProgress >= 1)
+    }
+
+    /// يتنادى كل 0.05 ثانية وقت التسجيل
+    private func heard(_ level: Double) {
+        soundLevel = level
+        if level > voiceLevel { voicedTime += 0.05 }
+        holdProgress = min(1, voicedTime / holdSeconds)
     }
 
     func recordingFinished(success: Bool) {

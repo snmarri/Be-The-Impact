@@ -9,42 +9,6 @@ let worldTeal = Color(red: 0.16, green: 0.62, blue: 0.56)
 let worldButtonTeal = Color(red: 0.29, green: 0.62, blue: 0.56)
 let worldButtonCoral = Color(red: 0.88, green: 0.46, blue: 0.36)
 
-struct LetterSign: View {
-    let letter: ArabicLetter
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 24)
-                .fill(worldBrown)
-            RoundedRectangle(cornerRadius: 16)
-                .fill(worldCream)
-                .padding(14)
-            Text(letter.rawValue)
-                .font(.system(size: 110, weight: .bold, design: .rounded))
-                .foregroundStyle(.black.opacity(0.85))
-                .offset(y: letterOffset)
-            Capsule()
-                .fill(worldCoral)
-                .frame(width: 60, height: 16)
-                .rotationEffect(.degrees(-18))
-                .offset(y: -52)
-        }
-        .frame(width: 220, height: 190)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("حرف \(letter.rawValue)")
-    }
-
-    // كل حرف شكله مختلف (م له ذيل تحت، ش له نقط فوق)
-    // فنحركه شوي عشان يطلع بنص اللوحة
-    private var letterOffset: CGFloat {
-        switch letter {
-        case .meem:  return -10
-        case .dal:   return 4
-        case .sheen: return 10
-        }
-    }
-}
-
 struct RewardRope: View {
     let items: [WorldItem]
     let earnedCount: Int
