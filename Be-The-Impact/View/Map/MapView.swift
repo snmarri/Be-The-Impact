@@ -16,6 +16,8 @@ struct MapView: View {
     let sounds = ["مممم", "آآآ", "شششش"]
     let images = ["bear", "MapGoat", "Lion"]
     let shadows = ["bear", "GoatShadow", "LionShadow"]
+    // صورة هدف كل قصة داخل الدائرة: سيكل الدب، قارب العنزة، فانوس الشبل
+    let goals = ["map_bike", "map_boat", "map_lantern"]
     let places = [0.857, 0.51, 0.174]
     let catPlaces = [0.737, 0.66, 0.35, 0.31]
 
@@ -181,8 +183,13 @@ struct MapView: View {
                     Image(systemName: "lock")
                         .font(.system(size: w * 0.032, weight: .bold))
                         .foregroundStyle(.white)
+                } else {
+                    Image(goals[i])
+                        .resizable()
+                        .scaledToFit()
+                        .padding(w * 0.016)
+                        .accessibilityHidden(true)
                 }
-                // (بدون حرف ولا رمز: صور الحيوانات فوق تكفي)
 
                 if i < done {
                     Image(systemName: "star.fill")
