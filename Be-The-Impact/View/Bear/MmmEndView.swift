@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct DalEndView: View {
-    var vm: DalLessonViewModel
+struct MmmEndView: View {
+    var vm: MmmLessonViewModel
 
     var body: some View {
         GeometryReader { geo in

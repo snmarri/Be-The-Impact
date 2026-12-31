@@ -1,17 +1,17 @@
 import SwiftUI
 
 extension Color {
-    static let dalCream = Color(red: 0.97, green: 0.93, blue: 0.84)
-    static let dalBrown = Color(red: 0.62, green: 0.41, blue: 0.22)
-    static let dalDark  = Color(red: 0.20, green: 0.14, blue: 0.10)
-    static let dalCoral = Color(red: 0.88, green: 0.46, blue: 0.36)
-    static let dalGreen = Color(red: 0.35, green: 0.64, blue: 0.33)
-    static let dalTeal  = Color(red: 0.29, green: 0.62, blue: 0.56)
+    static let mmmCream = Color(red: 0.97, green: 0.93, blue: 0.84)
+    static let mmmBrown = Color(red: 0.62, green: 0.41, blue: 0.22)
+    static let mmmDark  = Color(red: 0.20, green: 0.14, blue: 0.10)
+    static let mmmCoral = Color(red: 0.88, green: 0.46, blue: 0.36)
+    static let mmmGreen = Color(red: 0.35, green: 0.64, blue: 0.33)
+    static let mmmTeal  = Color(red: 0.29, green: 0.62, blue: 0.56)
 }
 
 // شريط الأغراض الثلاثة فوق
 struct ItemStrip: View {
-    var vm: DalLessonViewModel
+    var vm: MmmLessonViewModel
 
     // الإنجاز الجديد يبقى ظل لين يوصل الإنجاز الطاير
     @State private var newRevealed = false
@@ -26,13 +26,13 @@ struct ItemStrip: View {
         HStack(spacing: 18) {
             ForEach(Array(vm.items.enumerated()), id: \.offset) { i, item in
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14).fill(Color.dalCream)
+                    RoundedRectangle(cornerRadius: 14).fill(Color.mmmCream)
                     if vm.step == .reward && i == vm.itemIndex {
                         NewItemPulse(cornerRadius: 14)
                             .padding(4)
                     }
                     RoundedRectangle(cornerRadius: 14)
-                        .stroke(vm.isCurrent(i) ? Color.yellow : Color.dalBrown, lineWidth: 4)
+                        .stroke(vm.isCurrent(i) ? Color.yellow : Color.mmmBrown, lineWidth: 4)
 
                     Image(shows(i) ? item.doneImage : item.shadowImage)
                         .resizable().scaledToFit().padding(10)
@@ -58,7 +58,7 @@ struct ItemStrip: View {
 
 // الأغراض اللي تبقى على الأرض
 struct FloorItems: View {
-    var vm: DalLessonViewModel
+    var vm: MmmLessonViewModel
     var w: CGFloat
     var h: CGFloat
 
@@ -102,7 +102,7 @@ struct ArrowButton: View {
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 92, height: 92)
-                .background(Circle().fill(Color.dalGreen))
+                .background(Circle().fill(Color.mmmGreen))
                 .shadow(color: .black.opacity(0.25), radius: 4, y: 4)
         }
         .buttonStyle(.plain)
@@ -116,9 +116,9 @@ struct MapButton: View {
         Button(action: action) {
             Image(systemName: "map")
                 .font(.title3)
-                .foregroundStyle(Color.dalBrown)
+                .foregroundStyle(Color.mmmBrown)
                 .frame(width: 54, height: 54)
-                .background(Circle().fill(Color.dalCream))
+                .background(Circle().fill(Color.mmmCream))
                 .shadow(radius: 3)
         }
         .buttonStyle(.plain)

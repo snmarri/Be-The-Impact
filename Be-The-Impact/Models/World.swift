@@ -2,7 +2,7 @@ import Foundation
 
 // بيانات كل عالم: الكود واحد، والعوالم تختلف بالبيانات بس
 struct World {
-    let letter: ArabicLetter
+    let letter: LingSound
     let background: String
     let character: String      // بداية أسماء صور الشخصية، مثل "cub" ← cub_sad و cub_dance
     let items: [WorldItem]
@@ -10,7 +10,7 @@ struct World {
 
 extension World {
     static let lion = World(
-        letter: .sheen,
+        letter: .shh,
         background: "forest_night_soft",
         character: "cub",
         items: [
@@ -21,9 +21,9 @@ extension World {
         ]
     )
 
-    // عالم الدب له شاشاته الخاصة (DalLessonView)، وهذي بياناته للمرجع
+    // عالم الدب له شاشاته الخاصة (MmmLessonView)، وهذي بياناته للمرجع
     static let bear = World(
-        letter: .dal,
+        letter: .mmm,
         background: "Bear background",
         character: "bear",
         items: [
@@ -34,7 +34,7 @@ extension World {
     )
 
     static let goat = World(
-        letter: .meem,
+        letter: .aaa,
         background: "canal_soft",
         character: "goat",
         items: [

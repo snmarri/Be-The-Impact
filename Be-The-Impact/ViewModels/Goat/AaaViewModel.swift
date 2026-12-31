@@ -1,5 +1,5 @@
 //
-//  MeemViewModel.swift
+//  AaaViewModel.swift
 //  Be-The-Impact
 //
 //  Created by SAFIA  on 16/07/1448 AH.
@@ -8,7 +8,7 @@ import Foundation
 import Observation
 
 /// خطوات القصة. الرقم هو ترتيب الغرض: 0 القارب، 1 المفتاح، 2 المظلة
-enum MeemStep: Equatable {
+enum AaaStep: Equatable {
     case intro            // M1
     case find(Int)        // M2, M6, M10: وش تحتاج العنزة؟
     case listen(Int)      // M3, M7, M11: يسمع الحرف
@@ -19,10 +19,10 @@ enum MeemStep: Equatable {
 
 @MainActor
 @Observable
-final class MeemViewModel {
+final class AaaViewModel {
     let items = ["boat", "key", "umbrella"]
 
-    private(set) var step: MeemStep = .intro
+    private(set) var step: AaaStep = .intro
     private(set) var collected = 0
     private(set) var failedTries = 0
 
@@ -79,7 +79,7 @@ final class MeemViewModel {
 
     /// زر السماعة: الشخصية تنطق مَ
     func speak() {
-        speech.speak(.meem)
+        speech.speak(.aaa)
     }
 
     /// زر المايك: يسجل ثانيتين، والمودل يتحقق
@@ -90,7 +90,7 @@ final class MeemViewModel {
             finishRecording(success: true)   // ما فيه إذن مايك: ما نوقف الطفل
             return
         }
-        let result = await checker.check(audio: url, letter: .meem)
+        let result = await checker.check(audio: url, letter: .aaa)
         finishRecording(success: result.isCorrect)
     }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct DalRoomView: View {
-    var vm: DalLessonViewModel
+struct MmmRoomView: View {
+    var vm: MmmLessonViewModel
     @State private var catJumps = 0
     @State private var ridingAway = false   // الدب يروح بالسيكل لعند جدته
     @State private var onBike = false       // الدب ركب السيكل (آخر شاشة قبل جدته)

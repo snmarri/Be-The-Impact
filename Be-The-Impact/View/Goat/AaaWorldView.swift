@@ -1,5 +1,5 @@
 //
-//  MeemWorldView.swift
+//  AaaWorldView.swift
 //  Be-The-Impact
 //
 //  Created by SAFIA  on 16/07/1448 AH.
@@ -7,9 +7,9 @@
 
 import SwiftUI
 
-/// عالم الميم كامل: من M1 إلى M13
-struct MeemWorldView: View {
-    @State private var viewModel = MeemViewModel()
+/// عالم الميم كامل: من M1 إلى M13 بنفس التسلسل
+struct AaaWorldView: View {
+    @State private var viewModel = AaaViewModel()
     private let onExit: () -> Void
     private let onFinish: () -> Void
 
@@ -44,19 +44,39 @@ struct MeemWorldView: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    // MARK: - الخلفية
+    // MARK: - الخلفية (تتبع التسلسل مع fallback إلى canal_soft)
+
+    private var backgroundImageName: String {
+        let candidates: [String]
+        switch viewModel.step {
+        case .intro:
+            candidates = ["bg_intro", "canal_soft"]
+        case .find(let index):
+            candidates = ["bg_find_\(index)", "canal_soft"]
+        case .listen(let index):
+            candidates = ["bg_listen_\(index)", "canal_soft"]
+        case .recording(let index):
+            candidates = ["bg_recording_\(index)", "canal_soft"]
+        case .got(let index):
+            candidates = ["bg_got_\(index)", "canal_soft"]
+        case .done:
+            candidates = ["bg_done", "canal_soft"]
+        }
+        return candidates.first(where: { aaaImageExists($0) }) ?? "canal_soft"
+    }
 
     @ViewBuilder
     private func background(_ size: CGSize) -> some View {
-        LinearGradient(colors: [.cyan.opacity(0.4), .green.opacity(0.4)],
-                       startPoint: .top, endPoint: .bottom)
-
-        if meemImageExists("canal_soft") {
-            Image("canal_soft")
+        if aaaImageExists(backgroundImageName) {
+            Image(backgroundImageName)
                 .resizable()
                 .scaledToFill()
                 .frame(width: size.width, height: size.height)
                 .clipped()
+                .overlay(Color.white.opacity(0.22))
+        } else {
+            LinearGradient(colors: [.cyan.opacity(0.4), .green.opacity(0.4)],
+                           startPoint: .top, endPoint: .bottom)
         }
 
         if viewModel.isRaining {
@@ -80,13 +100,7 @@ struct MeemWorldView: View {
 
         // القفل يختفي بعد المفتاح
         if viewModel.collected < 2 {
-            Image(systemName: "lock.fill")
-                .resizable().scaledToFit()
-                .foregroundStyle(MeemColor.gold)
-                .padding(12)
-                .background(Circle().fill(MeemColor.wood))
-                .meemPlace(x: 0.44, y: 0.71, width: 0.06, in: size)
-                .accessibilityLabel("القارب مقفل")
+            picture("lock_post", x: 0.44, y: 0.71, width: 0.07, in: size)
         }
 
         // القارب فاضي لين تركب فيه العنزة وقت المطر
@@ -160,7 +174,7 @@ struct MeemWorldView: View {
         Circle()
             .fill(.white)
             .aspectRatio(1, contentMode: .fit)
-            .meemPlace(x: x, y: y, width: width, in: size)
+            .aaaPlace(x: x, y: y, width: width, in: size)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -174,7 +188,7 @@ struct MeemWorldView: View {
                 to: CGPoint(x: size.width * 0.69, y: size.height * 0.045),
                 control: CGPoint(x: size.width * 0.50, y: size.height * 0.09))
         }
-        .stroke(MeemColor.wood, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+        .stroke(AaaColor.wood, style: StrokeStyle(lineWidth: 6, lineCap: .round))
     }
 
     private func cards(_ size: CGSize) -> some View {
@@ -182,12 +196,12 @@ struct MeemWorldView: View {
         let ys: [CGFloat] = [0.125, 0.14, 0.125]
 
         return ForEach(viewModel.items.indices, id: \.self) { index in
-            MeemItemCard(
+            AaaItemCard(
                 imageName: viewModel.items[index],
                 isCollected: index < viewModel.collected,
                 isCurrent: index == viewModel.currentItem
             )
-            .meemPlace(x: xs[index], y: ys[index], width: 0.08, in: size)
+            .aaaPlace(x: xs[index], y: ys[index], width: 0.08, in: size)
         }
     }
 
@@ -196,42 +210,42 @@ struct MeemWorldView: View {
     @ViewBuilder
     private func controls(_ size: CGSize) -> some View {
         LetterBoard(width: size.width * 0.16)
-            .meemPlace(x: 0.89, y: 0.17, width: 0.16, in: size)
+            .aaaPlace(x: 0.89, y: 0.17, width: 0.16, in: size)
 
-        MeemButton(icon: "icon_map", color: MeemColor.cream,
+        AaaButton(icon: "icon_map", color: AaaColor.cream,
                    label: "الخريطة", action: onExit)
-            .meemPlace(x: 0.055, y: 0.075, width: 0.06, in: size)
+            .aaaPlace(x: 0.055, y: 0.075, width: 0.06, in: size)
 
         if viewModel.isHappy {
-            MeemButton(icon: "icon_speaker", color: MeemColor.teal,
-                       label: "اسمع الحرف") {
+            AaaButton(icon: "icon_speaker", color: AaaColor.teal,
+                       label: "اسمع الكلمة") {
                 viewModel.speak()
             }
-            .meemPlace(x: 0.89, y: 0.34, width: 0.075, in: size)
+            .aaaPlace(x: 0.89, y: 0.34, width: 0.075, in: size)
         }
 
         if case .got = viewModel.step {
             HStack(spacing: size.width * 0.015) {
                 ForEach(0..<3, id: \.self) { _ in
-                    MeemPicture(name: "star")
+                    AaaPicture(name: "star")
                 }
             }
-            .meemPlace(x: 0.50, y: 0.24, width: 0.13, in: size)
+            .aaaPlace(x: 0.50, y: 0.24, width: 0.13, in: size)
         }
 
         mainButton
-            .meemPlace(x: 0.90, y: 0.865, width: 0.12, in: size)
+            .aaaPlace(x: 0.90, y: 0.865, width: 0.12, in: size)
     }
 
     @ViewBuilder
     private var mainButton: some View {
         switch viewModel.step {
         case .intro, .find, .got:
-            MeemButton(icon: "icon_arrow_next", color: MeemColor.leaf, label: "التالي") {
+            AaaButton(icon: "icon_arrow_next", color: AaaColor.leaf, label: "التالي") {
                 viewModel.next()
             }
         case .done:
-            MeemButton(icon: "icon_arrow_next", color: MeemColor.leaf,
+            AaaButton(icon: "icon_arrow_next", color: AaaColor.leaf,
                        label: "الرجوع للخريطة", action: onFinish)
         case .listen, .recording:
             EmptyView()
@@ -247,7 +261,7 @@ struct MeemWorldView: View {
         picture("cat_listen", x: 0.26, y: 0.69, width: 0.17, in: size)
 
         LetterBoard(width: size.width * 0.20, hasStrings: false)
-            .meemPlace(x: 0.50, y: 0.27, width: 0.20, in: size)
+            .aaaPlace(x: 0.50, y: 0.27, width: 0.20, in: size)
 
         if viewModel.isListening {
             listenButtons(size)
@@ -256,45 +270,45 @@ struct MeemWorldView: View {
         }
     }
 
-    /// M3: يسمع الحرف، وبعدها يضغط المايك
+    /// M3: يسمع الكلمة، وبعدها يضغط المايك
     @ViewBuilder
     private func listenButtons(_ size: CGSize) -> some View {
         Circle()
-            .fill(MeemColor.teal.opacity(0.35))
-            .meemPlace(x: 0.50, y: 0.60, width: 0.19, in: size)
+            .fill(AaaColor.teal.opacity(0.35))
+            .aaaPlace(x: 0.50, y: 0.60, width: 0.19, in: size)
 
-        MeemButton(icon: "icon_speaker", color: MeemColor.teal, label: "اسمع الحرف") {
+        AaaButton(icon: "icon_speaker", color: AaaColor.teal, label: "اسمع الكلمة") {
             viewModel.speak()
         }
-        .meemPlace(x: 0.50, y: 0.60, width: 0.12, in: size)
+        .aaaPlace(x: 0.50, y: 0.60, width: 0.12, in: size)
 
-        MeemButton(icon: "icon_mic", color: MeemColor.coral, label: "انطق الحرف") {
+        AaaButton(icon: "icon_mic", color: AaaColor.coral, label: "انطق الكلمة") {
             Task { await viewModel.micTapped() }
         }
-        .meemPlace(x: 0.90, y: 0.865, width: 0.12, in: size)
+        .aaaPlace(x: 0.90, y: 0.865, width: 0.12, in: size)
     }
 
-    /// M4: ينطق الحرف
+    /// M4: ينطق الكلمة
     @ViewBuilder
     private func recordButtons(_ size: CGSize) -> some View {
         Circle()
-            .fill(MeemColor.coral.opacity(0.35))
-            .meemPlace(x: 0.50, y: 0.60, width: 0.19, in: size)
+            .fill(AaaColor.coral.opacity(0.35))
+            .aaaPlace(x: 0.50, y: 0.60, width: 0.19, in: size)
 
         // يسجل الحين، والمودل يتحقق لحاله
-        MeemButton(icon: "icon_mic", color: MeemColor.coral, label: "أسمعك الحين") {}
+        AaaButton(icon: "icon_mic", color: AaaColor.coral, label: "أسمعك الحين") {}
             .disabled(true)
-            .meemPlace(x: 0.50, y: 0.60, width: 0.12, in: size)
+            .aaaPlace(x: 0.50, y: 0.60, width: 0.12, in: size)
 
         SoundBars()
             .frame(height: size.height * 0.08)
-            .meemPlace(x: 0.50, y: 0.80, width: 0.09, in: size)
+            .aaaPlace(x: 0.50, y: 0.80, width: 0.09, in: size)
     }
 
     private func picture(_ name: String, x: CGFloat, y: CGFloat,
                          width: CGFloat, in size: CGSize) -> some View {
-        MeemPicture(name: name)
-            .meemPlace(x: x, y: y, width: width, in: size)
+        AaaPicture(name: name)
+            .aaaPlace(x: x, y: y, width: width, in: size)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -302,13 +316,12 @@ struct MeemWorldView: View {
 
 // MARK: - المكونات
 
-/// يعرض الصورة، وإذا ما كانت في Assets يكتب اسمها مكانها
-struct MeemPicture: View {
+struct AaaPicture: View {
     let name: String
     var isShadow = false
 
     var body: some View {
-        if meemImageExists(name) {
+        if aaaImageExists(name) {
             Image(name)
                 .renderingMode(isShadow ? .template : .original)
                 .resizable()
@@ -329,26 +342,26 @@ struct MeemPicture: View {
     }
 }
 
-private struct MeemItemCard: View {
+private struct AaaItemCard: View {
     let imageName: String
     let isCollected: Bool
     let isCurrent: Bool
 
     var body: some View {
         RoundedRectangle(cornerRadius: 16)
-            .fill(MeemColor.cream)
+            .fill(AaaColor.cream)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                MeemPicture(name: imageName, isShadow: !isCollected)
+                AaaPicture(name: imageName, isShadow: !isCollected)
                     .padding(12)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(isCurrent ? MeemColor.gold : MeemColor.wood, lineWidth: 5)
+                    .stroke(isCurrent ? AaaColor.gold : AaaColor.wood, lineWidth: 5)
             }
             .overlay(alignment: .topTrailing) {
                 if isCollected {
-                    MeemPicture(name: "star")
+                    AaaPicture(name: "star")
                         .frame(width: 34, height: 34)
                         .offset(x: 10, y: -10)
                 }
@@ -357,7 +370,7 @@ private struct MeemItemCard: View {
     }
 }
 
-private struct MeemButton: View {
+private struct AaaButton: View {
     let icon: String
     let color: Color
     let label: String
@@ -370,7 +383,7 @@ private struct MeemButton: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
                     GeometryReader { geo in
-                        MeemPicture(name: icon)
+                        AaaPicture(name: icon)
                             .frame(width: geo.size.width * 0.55,
                                    height: geo.size.height * 0.55)
                             .position(x: geo.size.width / 2,
@@ -385,31 +398,26 @@ private struct MeemButton: View {
     }
 }
 
-/// لوحة الحرف مَ
+/// لوحة الكلمة مممم
 private struct LetterBoard: View {
     let width: CGFloat
     var hasStrings = true
 
     var body: some View {
         RoundedRectangle(cornerRadius: width * 0.10)
-            .fill(MeemColor.cream)
+            .fill(AaaColor.cream)
             .overlay {
                 RoundedRectangle(cornerRadius: width * 0.10)
-                    .strokeBorder(MeemColor.wood, lineWidth: width * 0.07)
+                    .strokeBorder(AaaColor.wood, lineWidth: width * 0.07)
             }
             .overlay {
-                Text("م")
-                    .font(.system(size: width * 0.5, weight: .bold))
-                    .foregroundStyle(MeemColor.ink)
-                    .offset(y: width * 0.03)
-            }
-            .overlay {
-                // الفتحة
-                Capsule()
-                    .fill(MeemColor.coral)
-                    .frame(width: width * 0.24, height: width * 0.07)
-                    .rotationEffect(.degrees(-15))
-                    .offset(y: -width * 0.24)
+                Text("مممم")
+                    .font(.system(size: width * 0.34, weight: .bold))
+                    .foregroundStyle(AaaColor.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .padding(.horizontal, width * 0.06)
             }
             .frame(width: width, height: width * 0.88)
             .background(alignment: .top) {
@@ -422,12 +430,12 @@ private struct LetterBoard: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("حرف الميم بالفتحة")
+            .accessibilityLabel("مممم")
     }
 
     private var string: some View {
         Rectangle()
-            .fill(MeemColor.wood)
+            .fill(AaaColor.wood)
             .frame(width: 4, height: width * 0.24)
     }
 }
@@ -448,7 +456,6 @@ private struct RainView: View {
     }
 }
 
-/// شكل فقط. بعدين نربطه بصوت الطفل
 private struct SoundBars: View {
     @State private var isUp = false
     private let heights: [CGFloat] = [0.4, 0.7, 1.0, 0.7, 0.4]
@@ -457,7 +464,7 @@ private struct SoundBars: View {
         HStack(spacing: 6) {
             ForEach(heights.indices, id: \.self) { index in
                 Capsule()
-                    .fill(MeemColor.gold)
+                    .fill(AaaColor.gold)
                     .scaleEffect(y: isUp ? heights[index] : 0.25)
                     .animation(.easeInOut(duration: 0.45)
                         .repeatForever(autoreverses: true)
@@ -471,7 +478,7 @@ private struct SoundBars: View {
 
 // MARK: - مساعدات
 
-enum MeemColor {
+enum AaaColor {
     static let cream = Color(red: 1.00, green: 0.97, blue: 0.91)
     static let wood = Color(red: 0.55, green: 0.38, blue: 0.24)
     static let ink = Color(red: 0.23, green: 0.17, blue: 0.12)
@@ -481,7 +488,7 @@ enum MeemColor {
     static let gold = Color(red: 0.92, green: 0.72, blue: 0.31)
 }
 
-func meemImageExists(_ name: String) -> Bool {
+func aaaImageExists(_ name: String) -> Bool {
     #if canImport(UIKit)
     return UIImage(named: name) != nil
     #else
@@ -490,8 +497,7 @@ func meemImageExists(_ name: String) -> Bool {
 }
 
 extension View {
-    /// x وy وwidth نسب من الشاشة (0 إلى 1)
-    func meemPlace(x: CGFloat, y: CGFloat, width: CGFloat, in size: CGSize) -> some View {
+    func aaaPlace(x: CGFloat, y: CGFloat, width: CGFloat, in size: CGSize) -> some View {
         self
             .frame(width: size.width * width)
             .position(x: size.width * x, y: size.height * y)
@@ -500,11 +506,11 @@ extension View {
 
 #if os(iOS)
 #Preview(traits: .landscapeLeft) {
-    MeemWorldView()
+    AaaWorldView()
 }
 #else
 #Preview {
-    MeemWorldView()
+    AaaWorldView()
         .frame(width: 1024, height: 768)
 }
 #endif

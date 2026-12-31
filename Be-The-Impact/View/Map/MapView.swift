@@ -1,8 +1,9 @@
 import SwiftUI
 
 struct MapView: View {
-    // كم مرحلة خلصت. يبدأ من الصفر كل ما انفتح التطبيق
+    // كم مرحلة خلصت. تنحفظ، ولما يخلص آخر عالم ترجع من الصفر
     @State private var done = 0
+    @State private var loadedProgress = false
     @Environment(ProgressStore.self) private var store: ProgressStore?
     @State private var playing: Int? = nil
     @State private var catX = 0.737
@@ -12,13 +13,27 @@ struct MapView: View {
     @State private var showSounds = false   // لعبة أصوات حولنا
     @State private var showCelebration = false  // احتفال الحيوانات بعد آخر عالم
     
-    let letters = ["د", "م", "ش"]
+    let sounds = ["مممم", "آآآ", "شششش"]
     let images = ["bear", "MapGoat", "Lion"]
     let shadows = ["bear", "GoatShadow", "LionShadow"]
     let places = [0.857, 0.51, 0.174]
     let catPlaces = [0.737, 0.66, 0.35, 0.31]
 
     var body: some View {
+        screens
+            .onAppear(perform: loadProgress)
+    }
+
+    /// أول ما ينفتح التطبيق: الخريطة تكمل من وين وقف الطفل
+    func loadProgress() {
+        guard !loadedProgress, let store else { return }
+        loadedProgress = true
+        done = store.completedCount
+        catX = catPlaces[min(done, 3)]
+    }
+
+    @ViewBuilder
+    var screens: some View {
         if showSplash {
             Image("Splash")
                 .resizable()
@@ -32,6 +47,9 @@ struct MapView: View {
                 }
         } else if showCelebration {
             CelebrationView(onDone: {
+                // خلص كل العوالم: الخريطة تبدأ من جديد
+                done = 0
+                catX = catPlaces[0]
                 showCelebration = false
                 showLobby = true
             })
@@ -39,7 +57,8 @@ struct MapView: View {
             SoundCardsView(onExit: { showSounds = false })
         } else if showLobby {
             LobbyView(onStories: { showLobby = false },
-                      onSounds: { showSounds = true })
+                      onSounds: { showSounds = true },
+                      soundsLocked: false)   // أصوات حولنا مفتوحة عشان نجربها
         } else if let level = playing {
             world(level)
         } else {
@@ -52,7 +71,7 @@ struct MapView: View {
     func world(_ level: Int) -> some View {
         switch level {
         case 0:
-            DalLessonView(onExit: exitWorld, onFinish: { finishWorld(0) })
+            MmmLessonView(onExit: exitWorld, onFinish: { finishWorld(0) })
         case 1:
             GoatWorld(onExit: exitWorld, onFinish: { finishWorld(1) })
         default:
@@ -73,7 +92,11 @@ struct MapView: View {
                 showCelebration = true
             }
         }
-        store?.completeWorld(ArabicLetter.allCases[level])
+        store?.completeWorld(LingSound.allCases[level])
+        // آخر عالم: نمسح الحفظ عشان المرة الجاية تبدأ من الأول
+        if done == 3 {
+            store?.resetAll()
+        }
         playing = nil
     }
 

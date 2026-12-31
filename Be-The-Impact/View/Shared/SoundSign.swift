@@ -7,31 +7,31 @@
 import SwiftUI
 
 // كل عالم له صوت ممدود ولون
-extension ArabicLetter {
+extension LingSound {
     /// لون العالم
     var soundColor: Color {
         switch self {
-        case .dal:   return Color(red: 0.90, green: 0.68, blue: 0.20)   // ذهبي - الدب (مممم)
-        case .meem:  return Color(red: 0.29, green: 0.62, blue: 0.85)   // أزرق - الماعز (آآآ)
-        case .sheen: return Color(red: 0.36, green: 0.68, blue: 0.37)   // أخضر - الشبل (شششش)
+        case .mmm:   return Color(red: 0.90, green: 0.68, blue: 0.20)   // ذهبي - الدب (مممم)
+        case .aaa:  return Color(red: 0.29, green: 0.62, blue: 0.85)   // أزرق - الماعز (آآآ)
+        case .shh: return Color(red: 0.36, green: 0.68, blue: 0.37)   // أخضر - الشبل (شششش)
         }
     }
 
     /// الصوت الممدود (تقرأه الشخصية لو ما فيه ملف صوت مسجل)
     var stretchedText: String {
         switch self {
-        case .dal:   return "ممممممم"
-        case .meem:  return "آآآآآ"
-        case .sheen: return "ششششششش"
+        case .mmm:   return "ممممممم"
+        case .aaa:  return "آآآآآ"
+        case .shh: return "ششششششش"
         }
     }
 
     /// اسم ملف الصوت المسجل، لو أضفتوه للمشروع (m4a أو mp3 أو wav)
     var soundFile: String {
         switch self {
-        case .dal:   return "sound_bear"
-        case .meem:  return "sound_goat"
-        case .sheen: return "sound_lion"
+        case .mmm:   return "sound_bear"
+        case .aaa:  return "sound_goat"
+        case .shh: return "sound_lion"
         }
     }
 }
@@ -82,9 +82,9 @@ struct SoundTrailView: View {
 
 #Preview {
     VStack(spacing: 40) {
-        SoundTrailView(color: ArabicLetter.dal.soundColor, lineWidth: 18).frame(width: 440, height: 70)
-        SoundTrailView(color: ArabicLetter.meem.soundColor, progress: 0.5, showsEmpty: true, lineWidth: 18).frame(width: 440, height: 70)
-        SoundTrailView(color: ArabicLetter.sheen.soundColor, lineWidth: 18).frame(width: 440, height: 70)
+        SoundTrailView(color: LingSound.mmm.soundColor, lineWidth: 18).frame(width: 440, height: 70)
+        SoundTrailView(color: LingSound.aaa.soundColor, progress: 0.5, showsEmpty: true, lineWidth: 18).frame(width: 440, height: 70)
+        SoundTrailView(color: LingSound.shh.soundColor, lineWidth: 18).frame(width: 440, height: 70)
     }
     .padding()
     .background(Color.gray)

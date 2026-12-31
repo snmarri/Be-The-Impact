@@ -8,7 +8,7 @@ final class SpeechService {
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
 
-    func speak(_ letter: ArabicLetter) {
+    func speak(_ letter: LingSound) {
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
         try? AVAudioSession.sharedInstance().setActive(true)

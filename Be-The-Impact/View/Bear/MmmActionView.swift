@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct DalActionView: View {
-    var vm: DalLessonViewModel
+struct MmmActionView: View {
+    var vm: MmmLessonViewModel
 
     var body: some View {
         GeometryReader { geo in
@@ -39,7 +39,7 @@ struct DalActionView: View {
 
                 // خط الصوت تحت المايك بس: يمتلي وقت الطفل يمد الصوت (يعرف إن الصوت طويل)
                 if vm.step == .record {
-                    SoundTrailView(color: ArabicLetter.dal.soundColor,
+                    SoundTrailView(color: LingSound.mmm.soundColor,
                                    progress: vm.isRecording ? vm.holdProgress : 0,
                                    showsEmpty: true)
                         .frame(width: w * 0.363, height: h * 0.027)
@@ -47,7 +47,7 @@ struct DalActionView: View {
                 }
 
                 if vm.step == .listen {
-                    bigButton(color: .dalTeal, icon: "speaker.wave.2.fill", size: h * 0.15) {
+                    bigButton(color: .mmmTeal, icon: "speaker.wave.2.fill", size: h * 0.15) {
                         Task { await vm.listenTapped() }
                     }
                     .accessibilityLabel("اسمع الصوت")
@@ -64,7 +64,7 @@ struct DalActionView: View {
                         .foregroundStyle(.white)
                         .position(x: w * 0.62, y: h * 0.59)
                 } else {
-                    bigButton(color: .dalCoral, icon: "mic.fill", size: h * 0.15) {
+                    bigButton(color: .mmmCoral, icon: "mic.fill", size: h * 0.15) {
                         Task { await vm.recordAndCheck() }
                     }
                     .disabled(vm.isRecording)

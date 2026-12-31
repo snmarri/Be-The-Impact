@@ -19,25 +19,10 @@ final class AudioRecorder {
     func record(seconds: Double = 2.0, onLevel: ((Double) -> Void)? = nil) async -> URL? {
         guard await requestPermission() else { return nil }
 
-        #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
-        try? session.setActive(true)
-        #endif
-
-        let settings: [String: Any] = [
-            AVFormatIDKey: Int(kAudioFormatLinearPCM),
-            AVSampleRateKey: 16_000,
-            AVNumberOfChannelsKey: 1,
-            AVLinearPCMBitDepthKey: 16,
-            AVLinearPCMIsFloatKey: false
-        ]
-
         do {
-            let recorder = try AVAudioRecorder(url: fileURL, settings: settings)
-            recorder.isMeteringEnabled = true
+            // تجهيز المايك يصير بالخلفية عشان الشاشة ما تعلق
+            let recorder = try await Self.startRecorder(url: fileURL)
             self.recorder = recorder
-            recorder.record()
 
             // كل 0.05 ثانية نقيس قوة الصوت
             let steps = Int(seconds / 0.05)
@@ -59,5 +44,28 @@ final class AudioRecorder {
             recorder = nil
             return nil
         }
+    }
+
+    /// يجهز جلسة الصوت ويبدأ التسجيل بعيد عن الـ main thread
+    @concurrent
+    nonisolated private static func startRecorder(url: URL) async throws -> AVAudioRecorder {
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+        try? session.setActive(true)
+        #endif
+
+        let settings: [String: Any] = [
+            AVFormatIDKey: Int(kAudioFormatLinearPCM),
+            AVSampleRateKey: 16_000,
+            AVNumberOfChannelsKey: 1,
+            AVLinearPCMBitDepthKey: 16,
+            AVLinearPCMIsFloatKey: false
+        ]
+
+        let recorder = try AVAudioRecorder(url: url, settings: settings)
+        recorder.isMeteringEnabled = true
+        recorder.record()
+        return recorder
     }
 }

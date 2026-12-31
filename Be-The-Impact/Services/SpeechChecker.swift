@@ -10,7 +10,7 @@ import CoreML
 
 struct CheckResult {
     let isCorrect: Bool
-    let heardLetter: ArabicLetter?   // الحرف اللي سمعه المودل
+    let heardLetter: LingSound?   // الحرف اللي سمعه المودل
     let confidence: Double           // من 0 إلى 1
 }
 
@@ -27,7 +27,7 @@ final class SpeechChecker {
     }
 
     /// يتحقق هل الطفل نطق الحرف المطلوب في ملف الصوت
-    func check(audio: URL, letter: ArabicLetter) async -> CheckResult {
+    func check(audio: URL, letter: LingSound) async -> CheckResult {
         // لو المودل ما اشتغل، ما نوقف الطفل
         guard let model else {
             return CheckResult(isCorrect: true, heardLetter: letter, confidence: 1)
@@ -41,7 +41,7 @@ final class SpeechChecker {
         guard let (label, confidence) = result else {
             return CheckResult(isCorrect: false, heardLetter: nil, confidence: 0)
         }
-        let heard = ArabicLetter.allCases.first { $0.modelLabel == label }
+        let heard = LingSound.allCases.first { $0.modelLabel == label }
         let isCorrect = heard == letter && confidence >= minimumConfidence
         return CheckResult(isCorrect: isCorrect, heardLetter: heard, confidence: confidence)
     }

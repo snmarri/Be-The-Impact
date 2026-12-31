@@ -15,7 +15,7 @@ final class WorldViewModel {
     var soundLevel: Double = 0
     var holdProgress: Double = 0      // كم امتلأ خط الصوت وقت الطفل يمد الصوت (0 ← 1)
     private var voicedTime = 0.0
-    var lastHeardLetter: ArabicLetter?
+    var lastHeardLetter: LingSound?
 
     let listensNeeded = 1
     let triesBeforeHint = 1

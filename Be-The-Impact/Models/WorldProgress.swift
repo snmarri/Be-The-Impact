@@ -14,7 +14,7 @@ final class WorldProgress {
     var isUnlocked: Bool = false
     var isCompleted: Bool = false
 
-    init(letter: ArabicLetter, isUnlocked: Bool = false) {
+    init(letter: LingSound, isUnlocked: Bool = false) {
         self.letterRaw = letter.rawValue
         self.isUnlocked = isUnlocked
     }

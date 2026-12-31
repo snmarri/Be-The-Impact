@@ -1,9 +1,9 @@
 import SwiftUI
 import Observation
 
-enum DalStep { case intro, find, listen, record, reward, ending }
+enum MmmStep { case intro, find, listen, record, reward, ending }
 
-struct DalItem {
+struct MmmItem {
     let image: String           // فقاعة التفكير
     let doneImage: String       // بعد ما ياخذها (الشريط)
     let shadowImage: String     // ظل الإطار الفاضي
@@ -12,15 +12,15 @@ struct DalItem {
 }
 
 @Observable
-final class DalLessonViewModel {
+final class MmmLessonViewModel {
     // القصة: سيكل الدب خربان. ناقصه العجلة والكرسي والسلة
     // الطفل يساعده يلقاها، وكل قطعة تركب في السيكل، وبعدها يروح لجدته
-    let items: [DalItem] = [
-        DalItem(image: "wheel", doneImage: "wheel", shadowImage: "wheel_shadow",
+    let items: [MmmItem] = [
+        MmmItem(image: "wheel", doneImage: "wheel", shadowImage: "wheel_shadow",
                 rewardBear: "bear", floorPosition: nil),
-        DalItem(image: "seat", doneImage: "seat", shadowImage: "seat_shadow",
+        MmmItem(image: "seat", doneImage: "seat", shadowImage: "seat_shadow",
                 rewardBear: "bear", floorPosition: nil),
-        DalItem(image: "basket", doneImage: "basket", shadowImage: "basket_shadow",
+        MmmItem(image: "basket", doneImage: "basket", shadowImage: "basket_shadow",
                 rewardBear: "bear", floorPosition: nil)
     ]
 
@@ -34,7 +34,7 @@ final class DalLessonViewModel {
         CGPoint(x: 0.81, y: 0.29)     // السلة
     ]
 
-    var step: DalStep = .intro
+    var step: MmmStep = .intro
     var itemIndex = 0
     var isRecording = false
     var soundLevel: Double = 0
@@ -52,7 +52,7 @@ final class DalLessonViewModel {
     private let speech = SpeechService()
     private let recorder = AudioRecorder()
 
-    var currentItem: DalItem { items[itemIndex] }
+    var currentItem: MmmItem { items[itemIndex] }
 
     /// يد التعليم تطلع بس في أول إنجازين، عشان الطفل يعرف وين يضغط
     var showsTutorial: Bool { itemIndex < 2 }
@@ -81,7 +81,7 @@ final class DalLessonViewModel {
     }
 
     // ما فيه أغراض على الأرض في قصة السيكل (القطع تركب في السيكل)
-    var floorItems: [DalItem] {
+    var floorItems: [MmmItem] {
         items.prefix(itemIndex).filter { $0.floorPosition != nil }
     }
 
@@ -95,7 +95,7 @@ final class DalLessonViewModel {
 
     /// زر السماعة: الشخصية تنطق مممم، وبعدها يروح للمايك
     func listenTapped() async {
-        speech.speak(.dal)
+        speech.speak(.mmm)
         // الصوت ممدود، فنستنى لين يخلص
         try? await Task.sleep(for: .seconds(2.2))
         goRecord()
